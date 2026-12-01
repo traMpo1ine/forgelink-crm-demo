@@ -838,3 +838,33 @@ html[data-theme="dark"] {
 .rp-bar { height: 8px; border-radius: 999px; background: var(--elevated); overflow: hidden; margin-top: 4px; }
 .rp-bar > div { height: 100%; }
 .rp-table td:first-child, .rp-table th:first-child { white-space: nowrap; }
+
+/* ---------- 概览看板 / 待人工拍板 / 客户 360 抽屉 ---------- */
+.dash-kpi { cursor: pointer; transition: border-color .15s; }
+.dash-kpi:hover { border-color: var(--border-strong); }
+.dash-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.dash-card-head h3 { margin: 0 0 2px; font-size: 15px; }
+.dash-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.dash-row:last-child { border-bottom: 0; }
+.dash-real { background: linear-gradient(180deg, var(--accent-soft), var(--surface)); }
+.dash-real .kpi-val { font-size: 20px; }
+.ap-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+@media (max-width: 900px) { .ap-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ap-group { margin-bottom: 18px; }
+.ap-group-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.ap-group-head h3 { margin: 0; font-size: 15px; }
+.ap-item { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; background: var(--surface); margin-bottom: 8px; }
+.ap-item.done { opacity: .72; }
+.ap-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ap-title { font-weight: 600; margin-top: 6px; font-size: 14px; }
+.ap-body { margin-top: 6px; font-size: 13px; line-height: 1.65; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--elevated); white-space: pre-wrap; }
+.ap-body.mono { font-family: var(--font-mono); font-size: 12px; }
+.ap-actions { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.row-click { cursor: pointer; }
+.row-click:hover td { background: var(--elevated); }
+.drawer-backdrop { position: fixed; inset: 0; background: var(--overlay); z-index: 60; display: flex; justify-content: flex-end; }
+.drawer { width: min(440px, 100%); height: 100%; overflow-y: auto; background: var(--surface); border-left: 1px solid var(--border); padding: 18px; box-shadow: var(--shadow-md); animation: drawer-in .2s ease; }
+@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.drawer-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.drawer-sec { padding: 12px 0; border-top: 1px solid var(--border); }
+.drawer-mem { padding: 6px 0; }

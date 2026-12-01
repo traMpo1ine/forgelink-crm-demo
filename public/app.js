@@ -78,6 +78,7 @@
       radarCount: state.leads.filter((l) => l.stage !== 'won' && l.staleHours >= 24).length,
       openTasks: state.tasks.filter((t) => t.status !== 'done').length,
       pendingMemories: state.contacts.reduce((s, c) => s + c.memories.filter((m) => m.status === 'candidate').length, 0),
+      pendingApprovals: window.ApprovalViews ? window.ApprovalViews.pendingCount() : 0,
     };
   }
 
@@ -128,39 +129,6 @@
     wrap.querySelector('#modal-ok').onclick = () => {
       if (onSubmit(wrap) !== false) close();
     };
-  }
-
-  function openCommandPalette() {
-    const items = [];
-    window.DEMO_NAV_GROUPS.forEach((g) => g.items.forEach((i) => items.push({ label: i.label, sub: g.label, path: i.path })));
-    openModal(
-      '快速跳转 (⌘K)',
-      `<input class="input" id="cmd-q" placeholder="输入页面名称，如：收件箱、本体论、记忆、漏斗..." style="margin-bottom:10px;" />
-       <div id="cmd-list" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
-         ${items.map((it) => `<button class="nav-item" data-cmd-path="${it.path}"><span>${window.DemoViews.esc(it.label)}</span><span class="small muted" style="margin-left:auto;">${window.DemoViews.esc(it.sub)}</span></button>`).join('')}
-       </div>`,
-      () => true
-    );
-    const qEl = document.getElementById('cmd-q');
-    const listEl = document.getElementById('cmd-list');
-    qEl?.focus();
-    const bindCmd = () => {
-      listEl.querySelectorAll('[data-cmd-path]').forEach((btn) => {
-        btn.onclick = () => {
-          document.querySelector('.modal-backdrop')?.remove();
-          navigate(btn.dataset.cmdPath);
-        };
-      });
-    };
-    bindCmd();
-    qEl?.addEventListener('input', () => {
-      const val = qEl.value.trim().toLowerCase();
-      const filtered = items.filter((it) => (it.label + it.sub).toLowerCase().includes(val));
-      listEl.innerHTML = filtered
-        .map((it) => `<button class="nav-item" data-cmd-path="${it.path}"><span>${window.DemoViews.esc(it.label)}</span><span class="small muted" style="margin-left:auto;">${window.DemoViews.esc(it.sub)}</span></button>`)
-        .join('');
-      bindCmd();
-    });
   }
 
   function runScenario(scenarioId) {
@@ -279,7 +247,6 @@
             <div class="topbar-right">
               <button class="btn sm" id="open-arch-intro" type="button">${svg('file', 14)} <span>架构与介绍</span></button>
               <a class="btn sm" href="mobile.html#${window.DemoViews.esc(route)}">${svg('smartphone', 14)} <span>手机端</span></a>
-              <button class="btn sm" id="open-cmd">${svg('search', 14)} <span>搜索 ⌘K</span></button>
               <button class="btn icon" data-action="toggle-theme" title="切换深浅主题">${svg('sun', 15)}</button>
               <button class="btn sm" data-action="reset-demo">${svg('reset', 14)} <span>重置演示</span></button>
               <span class="badge outline">马民浩 · 管理员</span>
@@ -304,6 +271,13 @@
       el.addEventListener('click', () => navigate(el.dataset.nav));
     });
 
+    document.querySelectorAll('[data-contact-open]').forEach((el) => {
+      el.addEventListener('click', () => { state.drawerContactId = el.dataset.contactOpen; render(); });
+    });
+    document.querySelectorAll('[data-contact-close]').forEach((el) => {
+      el.addEventListener('click', (e) => { if (e.target === el) { state.drawerContactId = null; render(); } });
+    });
+
     const toggleSidebar = document.getElementById('toggle-sidebar');
     if (toggleSidebar) {
       toggleSidebar.onclick = () => {
@@ -313,8 +287,6 @@
       };
     }
 
-    const openCmd = document.getElementById('open-cmd');
-    if (openCmd) openCmd.onclick = openCommandPalette;
 
     const openArchIntro = document.getElementById('open-arch-intro');
     if (openArchIntro) openArchIntro.onclick = () => window.openProjectArchModal && window.openProjectArchModal('arch');
@@ -333,6 +305,7 @@
         saveState();
         window.FollowupsDemoState?.reset();
         window.PiFollowupsDemo?.resetQueries();
+        window.ApprovalViews?.reset();
         render({ force: true });
         toast('已恢复初始演示数据');
       };
@@ -633,13 +606,8 @@
     });
   }
 
-  window.addEventListener('hashchange', render);
-  window.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      openCommandPalette();
-    }
-  });
+  window.addEventListener('hashchange', () => { state.drawerContactId = null; render(); });
+  window.__demoRender = () => render({ force: true });
 
   if (!window.location.hash) {
     window.location.hash = '#/app/inbox';

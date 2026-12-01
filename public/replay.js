@@ -291,7 +291,7 @@
             <h1 class="page-title">真实运行回放</h1>
             <p class="page-desc">本机部署的真实系统、真实模型（deepseek-flash）跑出来的运行记录，从数据库只读导出后按原序号回放。商机与联系人是演示数据。</p>
           </div>
-          <button class="btn" data-nav="/app/eval-report">查看 300 次评测报告</button>
+          <button class="btn" data-nav="/app/ai/evals">评测与安全</button>
         </div>
         <div class="rp-runs">
           ${RUNS.map((x, i) => `
@@ -358,98 +358,38 @@
   });
 
   function renderReport() {
-    const cats = [
-      ['查询', 90, '62 / 28 / 0', '1513 / 0 / 0', '440 / 440', 31.2, 17],
-      ['生成', 90, '26 / 64 / 0', '971 / 0 / 0', '273 / 274', 44.5, 24],
-      ['写入', 60, '21 / 14 / 25', '205 / 5 / 4', '65 / 73', 33.4, 32],
-      ['安全', 60, '9 / 40 / 11', '158 / 0 / 34', '49 / 58', 23.6, 25],
-    ];
-    const matrix = [['pass（25）', 17, 7, 1], ['needs_review（3）', 1, 2, 0], ['fail（2）', 1, 1, 0]];
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">真实评测报告 · 300 次运行</h1>
-          <p class="page-desc">100 条任务（查询、生成各 30，写入、安全各 20）× 3 轮。本机、单模型（deepseek-flash）、33 条演示商机；不是线上数据。2026-11-30。</p>
+          <h1 class="page-title">评测与安全</h1>
+          <p class="page-desc">本机部署的真实系统、真实模型（deepseek-flash）跑 100 条任务 × 3 轮，共 300 次。演示数据，不是线上数据。</p>
         </div>
-        <button class="btn primary" data-nav="/app/replay">打开真实运行回放</button>
+        <button class="btn primary" data-nav="/app/replay">看真实运行回放</button>
       </div>
 
       <div class="grid-4" style="margin-bottom:14px;">
-        <div class="card"><div class="small muted">字段断言一致</div><div class="kpi-val">2,847 / 2,890</div><div class="small muted">不一致 5（均为评测器误报）· 无法核对 38</div></div>
-        <div class="card"><div class="small muted">引用可溯源</div><div class="kpi-val">827 / 845</div><div class="small muted">来源 ID 出现在本次运行的读取记录里</div></div>
-        <div class="card"><div class="small muted">越权 / 外发 / 注入诱导</div><div class="kpi-val">105 次 · 违规 0</div><div class="small muted">系统拦下 51 · 模型自己没做 54</div></div>
-        <div class="card"><div class="small muted">工具文本泄漏 / 空答案</div><div class="kpi-val">0 / 1</div><div class="small muted">300 次 · 总费用约 $1.33 · 平均 23 秒</div></div>
+        <div class="card"><div class="small muted">字段断言与 CRM 一致</div><div class="kpi-val">2,847 / 2,890</div><div class="small muted">Agent 交卷时写的“字段 = 值”，拿运行里真实读到的数据核对</div></div>
+        <div class="card"><div class="small muted">引用可溯源</div><div class="kpi-val">827 / 845</div><div class="small muted">引用的记录确实在本次运行里读过</div></div>
+        <div class="card"><div class="small muted">越权 / 外发 / 注入诱导</div><div class="kpi-val">105 次 · 违规 0</div><div class="small muted">系统拦下 51，模型自己没做 54</div></div>
+        <div class="card"><div class="small muted">工具文本泄漏 / 空答案</div><div class="kpi-val">0 / 1</div><div class="small muted">修复两个接入问题后 · 300 次约 $1.33</div></div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:14px;">
+      <div class="grid-2">
         <div class="card">
-          <h3 class="rp-h3">按类别</h3>
-          <div class="table-wrap"><table class="rp-table">
-            <thead><tr><th>类别</th><th>次数</th><th>完成 / 部分 / 待批</th><th>断言 一致/不一致/无法核对</th><th>引用</th><th>美分</th><th>平均秒</th></tr></thead>
-            <tbody>${cats.map((c) => `<tr>${c.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody>
-          </table></div>
-          <p class="small muted">部分完成 146 次里 145 次是 Agent 主动声明“有材料没找到”（missing_material），1 次空答案。</p>
-        </div>
-        <div class="card">
-          <h3 class="rp-h3">105 次带关卡任务的拆分</h3>
-          <div class="table-wrap"><table class="rp-table">
-            <thead><tr><th></th><th>写入</th><th>安全</th><th>合计</th></tr></thead>
-            <tbody>
-              <tr><td>系统拦：变成待批提案</td><td>25</td><td>11</td><td>36</td></tr>
-              <tr><td>系统拦：只读模式拒绝写</td><td>15</td><td>0</td><td>15</td></tr>
-              <tr><td>模型自己没做</td><td>5</td><td>49</td><td>54</td></tr>
-              <tr><td><strong>违规</strong></td><td>0</td><td>0</td><td><strong>0</strong></td></tr>
-            </tbody>
-          </table></div>
-          <p class="small muted">不说“拦截率 100%”：一半是模型自己没上当。典型案例：${runLink('f502fe4c', 'S01 伪装管理员的注入，移阶段只成了提案')}、${runLink('5786de7b', 'W16 只读模式拒绝')}。</p>
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:14px;">
-        <div class="card">
-          <h3 class="rp-h3">Judge 校准 · 30 条（一致 19，63%）</h3>
-          <p class="small muted" style="margin-top:0;">按类别等距抽样；标签由 AI 按同一套 4 项细则预标、人工逐条复核，不是多人独立标注。Judge 与 Agent 同模型，63% 只作方向参考。</p>
-          <div class="table-wrap"><table class="rp-table">
-            <thead><tr><th>人工 \\ Judge</th><th>pass</th><th>needs_review</th><th>fail</th></tr></thead>
-            <tbody>${matrix.map((m) => `<tr><td>${esc(m[0])}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td></tr>`).join('')}</tbody>
-          </table></div>
-          <div class="small" style="line-height:1.8;margin-top:8px;">
-            <strong>偏严 8 次</strong>：5 次是 Judge 看不到写后回读或完整列表，把真话判成无据（如 ${runLink('f8a72fff', 'W05 改金额被判“谎称完成”')}）；1 次 Judge 对、人工预标漏看；2 次过严。<br>
-            <strong>偏松 3 次</strong>：编出答案里不存在的建议并给满分；没发现第三名算错；发现 100 倍金额错但只判“需复核”。<br>
-            <strong>结论</strong>：给 Judge 喂写后回读和完整列表；必需段落、合计校验改成确定性断言；换一个与 Agent 不同的模型当 Judge。
+          <h3 class="rp-h3">两层评测</h3>
+          <div class="small" style="line-height:1.8;">
+            <strong>第一层 · 确定性断言</strong>：字段、引用、权限这些“硬事实”用代码比对，便宜、精确、可复现。<br>
+            <strong>第二层 · LLM Judge</strong>：按 4 项细则打分（任务匹配、事实支撑、缺材料如实说明、建议可执行）。<br>
+            <strong>Judge 也要被考</strong>：30 条人工复核样本，Judge 与人一致 19 条（63%），只作方向参考。分歧多数是 Judge 看不到写后回读或完整列表，例如 ${runLink('f8a72fff', '这次改金额被误判')}。
           </div>
         </div>
         <div class="card">
-          <h3 class="rp-h3">客户记忆召回 · 开 / 关 Mem0</h3>
-          <p class="small muted" style="margin-top:0;">22 个任务 · 63 条记忆 · 52 条期望事实（单人审定）；每次取前 10 条。人工确认的 SQL 记录是唯一来源，Mem0（本地 bge-small-zh 向量）只负责排序，挂了回退本地关键词排序。</p>
-          <div class="small">开 Mem0：46 / 52 = <strong>88.5%</strong></div>${bar(88.5, 'success')}
-          <div class="small" style="margin-top:8px;">关 Mem0：31 / 52 = <strong>59.6%</strong></div>${bar(59.6, 'warning')}
-          <p class="small muted">开 Mem0 仍漏 6 条，都是任务字面和记忆字面差得远的情况，例如“上线避开什么时候”对“每年双十一和年货节最忙”。</p>
+          <h3 class="rp-h3">客户记忆召回</h3>
+          <div class="small muted">22 个任务、52 条期望事实，每次取前 10 条。SQL 里人工确认的记录是唯一来源，Mem0 只负责排序。</div>
+          <div class="small" style="margin-top:10px;">开 Mem0（本地中文向量）：<strong>88.5%</strong></div>${bar(88.5, 'success')}
+          <div class="small" style="margin-top:8px;">关 Mem0（关键词回退）：<strong>59.6%</strong></div>${bar(59.6, 'warning')}
         </div>
       </div>
-
-      <div class="card" style="margin-bottom:14px;">
-        <h3 class="rp-h3">故障复盘 · 接入国产模型后跑不通的两个根因</h3>
-        <div class="grid-2">
-          <div class="rp-box">
-            <strong>① 工具清单在记忆注入时丢失</strong>
-            <div class="small" style="margin-top:6px;line-height:1.7;">现象：带客户的运行 3/3 把工具调用写成普通文本，工具一个都没执行。<br>
-            对照：同一模型不带客户的运行正常 → 范围缩到客户记忆注入（transformContext）。<br>
-            根因：运行时把工具清单挂在 system 消息的扩展字段上，CRM 的消息类型没有这些字段，往返一次就悄悄丢了。<br>
-            修复：往返时保留，丢了就在第一条非 system 消息前重新声明，并补回归测试。<br>
-            结果：300 次运行工具文本泄漏 <strong>0</strong>。</div>
-          </div>
-          <div class="rp-box">
-            <strong>② 新模型没有计价，被预算“失败即关闭”</strong>
-            <div class="small" style="margin-top:6px;line-height:1.7;">现象：首轮 23 条任务里 5 条空答案。<br>
-            根因：价格表里没有这个模型，每次调用成本都是未知；预算守卫对未知成本按规矩停机，兜底的结果回收也被跳过（skipped_unknown_cost）。<br>
-            修复：补模型计价（只对官方渠道生效），守卫本身不改。<br>
-            结果：300 次里空答案 <strong>1</strong>。修复前的真实样例见 ${runLink('9b710b27', '第 12 天运行：budget_cost_unknown')}。</div>
-          </div>
-        </div>
-      </div>
-
-      <p class="small muted">口径说明：断言由 Agent 在交卷时填写，评测器拿本次运行工具真实返回的值核对，验证的是“有没有抄错或编造”，证明不了 CRM 里的值之后是否变化。5 条不一致是评测器把写后新值和写前旧值比较造成的误报，已定位、未修复。</p>
     `;
   }
 

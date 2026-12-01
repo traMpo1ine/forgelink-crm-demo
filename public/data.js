@@ -6,6 +6,7 @@ window.DEMO_NAV_GROUPS = [
     label: '概览',
     items: [
       { path: '/app', label: '首页概览', icon: 'gauge' },
+      { path: '/app/actions', label: '待人工拍板', icon: 'tasks', badgeKey: 'pendingApprovals' },
     ],
   },
   {
@@ -13,7 +14,7 @@ window.DEMO_NAV_GROUPS = [
     label: '真实运行（本机实测）',
     items: [
       { path: '/app/replay', label: '真实运行回放', icon: 'flow', badge: '6' },
-      { path: '/app/eval-report', label: '300 次评测报告', icon: 'chart' },
+      { path: '/app/ai/evals', label: '评测与安全', icon: 'scales' },
     ],
   },
   {
@@ -23,7 +24,6 @@ window.DEMO_NAV_GROUPS = [
       { path: '/app/ai/workbench', label: 'Agent–CRM 工作台', icon: 'robot', badge: 'Ontology' },
       { path: '/app/ai/followups', label: '跟进流程', icon: 'flow' },
       { path: '/app/ai/memory', label: '客户记忆与规则', icon: 'brain', badgeKey: 'pendingMemories' },
-      { path: '/app/ai/evals', label: '本体论与评测基准', icon: 'scales' },
     ],
   },
   {

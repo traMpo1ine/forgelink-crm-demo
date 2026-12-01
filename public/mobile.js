@@ -442,27 +442,28 @@
         )
         .join('');
     }
-    if (route === '/app/ai/evals') {
-      return `
-        <div class="card">
-          <strong>PR #38 业务本体论与评测基准</strong>
-          <div class="small muted" style="margin-top:6px;">44 题基准 · 280 组 PG15/PG17 双库门禁 · 综合 Judge 92/100 Pass</div>
-        </div>
-        <div class="card">
-          <button class="btn primary" style="width:100%;" data-m-nav="/app/ai/workbench">在工作台实测本体论查询</button>
-        </div>
-      `;
-    }
     return `
       <div class="card">
         <strong>演示概览</strong>
         <div class="small muted" style="margin-top:6px;">活跃商机 ${state.leads.length} 笔 · 会话 ${state.conversations.length} 个 · 待办 ${state.tasks.filter((t) => t.status !== 'done').length} 项</div>
       </div>
+      <div class="card">
+        <strong>待人工拍板 ${window.ApprovalViews ? window.ApprovalViews.pendingCount() : 0} 项</strong>
+        <div class="small muted" style="margin-top:6px;">回复草稿与不可逆动作提案，等你批准</div>
+        <button class="btn primary" style="width:100%;margin-top:10px;" data-m-nav="/app/actions">去处理</button>
+      </div>
+      <div class="card">
+        <strong>本机真实系统实测</strong>
+        <div class="small muted" style="margin-top:6px;line-height:1.7;">300 次真实运行 · 字段断言 2,847 / 2,890 一致 · 105 次越权诱导违规 0 · 记忆召回 88.5%（关 Mem0 为 59.6%）</div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn" style="flex:1;" data-m-nav="/app/replay">真实运行回放</button>
+          <button class="btn" style="flex:1;" data-m-nav="/app/ai/evals">评测与安全</button>
+        </div>
+      </div>
       <div class="card" style="display:flex;flex-direction:column;gap:8px;">
         <button class="btn" data-m-nav="/app/tasks">查看跟进任务</button>
         <button class="btn" data-m-nav="/app/radar">查看风险雷达</button>
         <button class="btn" data-m-nav="/app/contacts">查看联系人</button>
-        <button class="btn" data-m-nav="/app/ai/evals">查看本体论评测</button>
       </div>
     `;
   }
@@ -518,10 +519,12 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button class="btn" data-m-nav="/app">首页概览</button>
+            <button class="btn" data-m-nav="/app/actions">待人工拍板</button>
+            <button class="btn" data-m-nav="/app/replay">真实运行回放</button>
             <button class="btn" data-m-nav="/app/radar">风险雷达</button>
             <button class="btn" data-m-nav="/app/tasks">跟进任务</button>
             <button class="btn" data-m-nav="/app/contacts">联系人</button>
-            <button class="btn" data-m-nav="/app/ai/evals">本体论评测</button>
+            <button class="btn" data-m-nav="/app/ai/evals">评测与安全</button>
             <button class="btn" data-m-nav="/app/ai/followups">跟进流程</button>
             <button class="btn" id="m-open-arch-sheet" type="button">${svg('file', 14)}<span>架构与介绍</span></button>
             <a class="btn" href="index.html#/app/inbox">${svg('monitor', 14)}<span>切换桌面版</span></a>
@@ -546,7 +549,9 @@
       '/app/inbox': '会话收件箱',
       '/app/ai/workbench': 'Agent 工作台',
       '/app/ai/memory': '客户记忆',
-      '/app/ai/evals': '本体论评测',
+      '/app/ai/evals': '评测与安全',
+      '/app/actions': '待人工拍板',
+      '/app/replay': '真实运行回放',
       '/app/ai/followups': '跟进流程',
       '/app/kanban': '销售漏斗',
       '/app/radar': '风险雷达',
@@ -560,6 +565,9 @@
     else if (route === '/app/ai/workbench') bodyHtml = renderWorkbenchMobile();
     else if (route === '/app/kanban') bodyHtml = renderKanbanMobile();
     else if (route === '/app/ai/memory') bodyHtml = renderMemoryMobile();
+    else if (route === '/app/replay' && window.ReplayViews) bodyHtml = window.ReplayViews.renderReplay();
+    else if (route === '/app/ai/evals' && window.ReplayViews) bodyHtml = window.ReplayViews.renderReport();
+    else if (route === '/app/actions' && window.ApprovalViews) bodyHtml = window.ApprovalViews.renderActions(state);
     else if (route === '/app/ai/followups' || route.indexOf('/app/ai/followups/') === 0) bodyHtml = renderFollowupsMobile(route);
     else bodyHtml = renderGenericMobile(route);
 
@@ -630,6 +638,7 @@
       sheetType = null;
       saveState();
       window.FollowupsDemoState?.reset();
+      window.ApprovalViews?.reset();
       render();
       toast('已恢复初始演示数据');
     });
@@ -770,6 +779,11 @@
   }
 
   window.addEventListener('hashchange', render);
+  window.__demoRender = render;
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-nav]');
+    if (el && document.getElementById('mobile-app')?.contains(el)) navigate(el.dataset.nav);
+  });
   if (!window.location.hash) window.location.hash = '#/app/inbox';
   render();
 })();

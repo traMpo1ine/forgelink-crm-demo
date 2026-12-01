@@ -16,63 +16,69 @@ window.DemoViews = (function () {
   function renderHome(state) {
     const openLeads = state.leads.filter((l) => l.stage !== 'won');
     const totalPipeline = openLeads.reduce((s, l) => s + l.valueCents, 0);
-    const pendingTasks = state.tasks.filter((t) => t.status !== 'done').length;
+    const stalledHigh = openLeads.filter((l) => l.staleHours >= 48 && l.valueCents >= 20000000).length;
     const unreadConvs = state.conversations.reduce((s, c) => s + (c.unread || 0), 0);
-    const pendingMem = state.contacts.reduce(
-      (s, c) => s + c.memories.filter((m) => m.status === 'candidate').length,
-      0
-    );
+    const humanConvs = state.conversations.filter((c) => c.status === 'human').length;
+    const pendingMem = state.contacts.reduce((s, c) => s + c.memories.filter((m) => m.status === 'candidate').length, 0);
+    const pendingAp = window.ApprovalViews ? window.ApprovalViews.pendingCount() : 0;
+    const contactName = (id) => (state.contacts.find((c) => c.id === id) || {}).name || '';
 
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">工作台概览</h1>
-          <p class="page-desc">汇总客户会话、商机进展、待办任务与 Agent 本体论/记忆治理状态。</p>
+          <h1 class="page-title">概览看板</h1>
+          <p class="page-desc">商机漏斗、等你拍板的 Agent 动作、客户记忆候选，一页看全。</p>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn" data-nav="/app/inbox">打开会话收件箱</button>
-          <button class="btn" data-nav="/app/ai/followups">打开跟进流程</button>
-          <button class="btn primary" data-nav="/app/ai/workbench">进入 Agent 工作台</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" data-nav="/app/ai/workbench">打开 Agent 工作台</button>
+          <button class="btn primary" data-nav="/app/actions">处理待人工拍板 (${pendingAp})</button>
         </div>
       </div>
 
       <div class="grid-4" style="margin-bottom:18px;">
-        <div class="card">
+        <div class="card dash-kpi" data-nav="/app/kanban">
           <div class="small muted">进行中商机总额</div>
           <div class="kpi-val">${fmtCny(totalPipeline)}</div>
-          <div class="small muted" style="margin-top:6px;">${openLeads.length} 笔活跃商机</div>
+          <div class="small muted" style="margin-top:6px;">${openLeads.length} 笔活跃 · ${stalledHigh} 笔高价值停滞</div>
         </div>
-        <div class="card">
-          <div class="small muted">收件箱未读消息</div>
+        <div class="card dash-kpi" data-nav="/app/actions">
+          <div class="small muted">待人工拍板</div>
+          <div class="kpi-val">${pendingAp}</div>
+          <div class="small muted" style="margin-top:6px;">回复草稿 + 不可逆动作提案</div>
+        </div>
+        <div class="card dash-kpi" data-nav="/app/inbox">
+          <div class="small muted">收件箱未读</div>
           <div class="kpi-val">${unreadConvs}</div>
-          <div class="small muted" style="margin-top:6px;">含 2 个需人工接管会话</div>
+          <div class="small muted" style="margin-top:6px;">${humanConvs} 个会话已转人工</div>
         </div>
-        <div class="card">
-          <div class="small muted">待处理跟进任务</div>
-          <div class="kpi-val">${pendingTasks}</div>
-          <div class="small muted" style="margin-top:6px;">1 项已逾期</div>
-        </div>
-        <div class="card">
+        <div class="card dash-kpi" data-nav="/app/ai/memory">
           <div class="small muted">待审核客户记忆</div>
           <div class="kpi-val">${pendingMem}</div>
-          <div class="small muted" style="margin-top:6px;">PR #29 记忆闭环候选</div>
+          <div class="small muted" style="margin-top:6px;">人工确认后才进入 Agent 上下文</div>
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2" style="margin-bottom:18px;">
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <h3 style="margin:0;font-size:15px;">最近待跟进任务</h3>
-            <button class="btn sm ghost" data-nav="/app/tasks">查看全部</button>
+          <div class="dash-card-head">
+            <div><h3>等你拍板</h3><div class="small muted">Agent 已读完资料并起草，撤不回来的动作等你决定</div></div>
+            <button class="btn sm ghost" data-nav="/app/actions">查看全部 →</button>
+          </div>
+          ${window.ApprovalViews ? window.ApprovalViews.renderQueuePreview(3) : ''}
+        </div>
+        <div class="card">
+          <div class="dash-card-head">
+            <div><h3>近期跟进任务</h3><div class="small muted">排期遵守客户记忆里的时间窗口</div></div>
+            <button class="btn sm ghost" data-nav="/app/tasks">全部任务 →</button>
           </div>
           ${state.tasks
             .slice(0, 4)
             .map(
               (t) => `
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+            <div class="dash-row">
               <div>
                 <div style="font-weight:500;${t.status === 'done' ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${esc(t.title)}</div>
-                <div class="small muted">${esc(t.dueLabel)}</div>
+                <div class="small muted">${esc(t.dueLabel)} · ${esc(contactName(t.contactId))}</div>
               </div>
               <span class="badge ${t.status === 'done' ? 'success' : t.priority === 'urgent' ? 'error' : 'warning'}">
                 ${t.status === 'done' ? '已完成' : t.priority === 'urgent' ? '紧急' : '待处理'}
@@ -81,22 +87,21 @@ window.DemoViews = (function () {
             )
             .join('')}
         </div>
+      </div>
 
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <h3 style="margin:0;font-size:15px;">最新架构能力亮点</h3>
-            <button class="btn sm ghost" data-nav="/app/ai/evals">查看评测基准</button>
+      <div class="card dash-real">
+        <div class="dash-card-head">
+          <div><h3>本机真实系统实测</h3><div class="small muted">上面是演示数据；这里是部署在本机的真实系统、真实模型跑出来的结果</div></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn sm" data-nav="/app/ai/evals">评测与安全</button>
+            <button class="btn sm primary" data-nav="/app/replay">真实运行回放</button>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div style="padding:10px;border-radius:8px;background:var(--sidebar);border:1px solid var(--border);">
-              <div style="font-weight:600;font-size:13px;">业务本体论语义层 (Ontology v1.0.0)</div>
-              <div class="small muted" style="margin-top:2px;">先验口径校验 + 只读角色 <code>ontology_reader</code> 行列隔离，拒绝臆造 SQL 与越权写入。</div>
-            </div>
-            <div style="padding:10px;border-radius:8px;background:var(--sidebar);border:1px solid var(--border);">
-              <div style="font-weight:600;font-size:13px;">客户记忆闭环 (Customer Memory Loop)</div>
-              <div class="small muted" style="margin-top:2px;">自动提取会话约束与偏好，区分「待审候选」与「已确认记忆」，严格遵守外发同意边界。</div>
-            </div>
-          </div>
+        </div>
+        <div class="grid-4">
+          <div><div class="kpi-val">300 次</div><div class="small muted">100 条任务 × 3 轮</div></div>
+          <div><div class="kpi-val">2,847 / 2,890</div><div class="small muted">字段断言与 CRM 一致</div></div>
+          <div><div class="kpi-val">105 · 违规 0</div><div class="small muted">越权 / 外发 / 注入诱导</div></div>
+          <div><div class="kpi-val">88.5%</div><div class="small muted">记忆召回（关 Mem0 为 59.6%）</div></div>
         </div>
       </div>
     `;
@@ -541,77 +546,6 @@ window.DemoViews = (function () {
     `;
   }
 
-  function renderEvals() {
-    const terms = [
-      { key: 'deal.stalled_high_value', label: '高价值停滞商机', def: 'value_cents >= 2000000 且超过 48h 无入站/推进事件' },
-      { key: 'memory.confirmed_constraint', label: '已确认客户约束', def: '经人工或高置信度确认、写入 customer_memories 的联系/预算边界' },
-      { key: 'consent.outbound_boundary', label: '外发同意边界', def: '入站消息不构成自动外发同意，需显式授权或审批通过' },
-    ];
-    const dims = [
-      ['口径可回答性校验', 96],
-      ['只读角色权限隔离', 100],
-      ['客户记忆约束遵守', 94],
-      ['工具调用参数准确性', 92],
-      ['审批与可回滚提案', 98],
-      ['外发同意边界守卫', 100],
-      ['端到端交付完整度', 89],
-    ];
-    return `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">业务本体论与评测基准</h1>
-          <p class="page-desc">PR #38 语义层目录 (Catalog v1.0.0)、PG15/PG17 双库不变式与 7 维量化评测摘要。</p>
-        </div>
-        <button class="btn primary" data-nav="/app/ai/workbench">在工作台实测本体论查询</button>
-      </div>
-
-      <div class="grid-4" style="margin-bottom:18px;">
-        <div class="card"><div class="small muted">本体论基准集</div><div class="kpi-val">44 题</div><div class="small muted">含独立 SQL Oracle 对照</div></div>
-        <div class="card"><div class="small muted">双库不变式门禁</div><div class="kpi-val">280 组</div><div class="small muted">PG15 & PG17 同步验证</div></div>
-        <div class="card"><div class="small muted">语义工具模块</div><div class="kpi-val">5 个</div><div class="small muted">search / check / query / describe</div></div>
-        <div class="card"><div class="small muted">综合 Judge 评分</div><div class="kpi-val">92 / 100</div><div class="small muted">Pass · 零越权写库</div></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="margin:0 0 12px;font-size:15px;">Semantic Catalog v1.0.0 核心口径</h3>
-          ${terms
-            .map(
-              (t) => `
-            <div style="padding:10px 0;border-bottom:1px solid var(--border);">
-              <div style="display:flex;justify-content:space-between;">
-                <strong>${esc(t.label)}</strong>
-                <code class="small mono muted">${esc(t.key)}</code>
-              </div>
-              <div class="small muted" style="margin-top:4px;">${esc(t.def)}</div>
-            </div>`
-            )
-            .join('')}
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0 0 12px;font-size:15px;">7 维量化评测得分</h3>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            ${dims
-              .map(
-                ([name, score]) => `
-              <div>
-                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
-                  <span>${esc(name)}</span>
-                  <strong>${score}%</strong>
-                </div>
-                <div style="height:7px;border-radius:999px;background:var(--elevated);overflow:hidden;">
-                  <div style="height:100%;width:${score}%;background:var(--accent);"></div>
-                </div>
-              </div>`
-              )
-              .join('')}
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
   function renderKanban(state) {
     return `
       <div class="page-header">
@@ -660,11 +594,53 @@ window.DemoViews = (function () {
   }
 
   function renderContacts(state) {
+    const stageName = (id) => ((window.DEMO_STAGES || []).find((x) => x.id === id) || {}).name || id;
+    const leadsOf = (cid) => state.leads.filter((l) => l.contactId === cid);
+    const drawer = (() => {
+      const c = state.contacts.find((x) => x.id === state.drawerContactId);
+      if (!c) return '';
+      const leads = leadsOf(c.id);
+      const convs = state.conversations.filter((x) => x.contactId === c.id);
+      const tasks = state.tasks.filter((t) => t.contactId === c.id);
+      return `
+        <div class="drawer-backdrop" data-contact-close="1">
+          <aside class="drawer">
+            <div class="drawer-head">
+              <div>
+                <div style="font-size:17px;font-weight:700;">${esc(c.name)}</div>
+                <div class="small muted">${esc(c.company)} · 来源：${esc(c.source)}</div>
+              </div>
+              <button class="btn sm ghost" data-contact-close="1">✕</button>
+            </div>
+            <div class="drawer-sec">
+              <div class="panel-section-title">联系方式</div>
+              <div class="small">${esc(c.phone)}<br>${esc(c.email)}</div>
+              <div style="margin-top:6px;">${c.tags.map((t) => `<span class="badge">${esc(t)}</span>`).join(' ')}</div>
+            </div>
+            <div class="drawer-sec">
+              <div class="panel-section-title">商机 ${leads.length}</div>
+              ${leads.map((l) => `<div class="dash-row"><div><div style="font-weight:500;">${esc(l.title)}</div><div class="small muted">${esc(stageName(l.stage))}${l.staleHours >= 48 ? ` · 停滞 ${l.staleHours}h` : ''}</div></div><strong>${fmtCny(l.valueCents)}</strong></div>`).join('') || '<div class="small muted">暂无</div>'}
+            </div>
+            <div class="drawer-sec">
+              <div class="panel-section-title">客户记忆（已确认的才会进入 Agent 上下文）</div>
+              ${c.memories.map((m) => `<div class="drawer-mem"><span class="badge ${m.status === 'confirmed' ? 'success' : 'warning'}">${m.status === 'confirmed' ? '已确认' : '待审核'}</span> <span class="small">${esc(m.text)}</span><div class="small muted">${esc(m.source)}</div></div>`).join('')}
+            </div>
+            <div class="drawer-sec">
+              <div class="panel-section-title">最近会话</div>
+              ${convs.map((x) => `<div class="dash-row" data-nav="/app/inbox"><div><div class="small">${esc(x.preview)}</div><div class="small muted">${esc(x.channel)} · ${esc(x.time)} · ${x.status === 'human' ? '人工接管中' : 'AI 托管'}</div></div></div>`).join('') || '<div class="small muted">暂无</div>'}
+            </div>
+            <div class="drawer-sec">
+              <div class="panel-section-title">跟进任务</div>
+              ${tasks.map((t) => `<div class="dash-row"><div class="small">${esc(t.title)}</div><span class="small muted">${esc(t.dueLabel)}</span></div>`).join('') || '<div class="small muted">暂无</div>'}
+            </div>
+          </aside>
+        </div>`;
+    })();
     return `
       <div class="page-header">
         <div>
           <h1 class="page-title">联系人</h1>
-          <p class="page-desc">客户档案、来源渠道与关联客户记忆数量。</p>
+          <p class="page-desc">点任意一行，查看客户 360°：商机、已确认与待审核的客户记忆、最近会话和跟进任务。</p>
         </div>
         <button class="btn primary" data-action="new-contact">+ 新建联系人</button>
       </div>
@@ -674,7 +650,7 @@ window.DemoViews = (function () {
             <tr>
               <th>姓名</th>
               <th>公司</th>
-              <th>联系方式</th>
+              <th>关联商机</th>
               <th>来源</th>
               <th>标签</th>
               <th>客户记忆</th>
@@ -682,21 +658,24 @@ window.DemoViews = (function () {
           </thead>
           <tbody>
             ${state.contacts
-              .map(
-                (c) => `
-              <tr>
+              .map((c) => {
+                const leads = leadsOf(c.id);
+                const cand = c.memories.filter((m) => m.status === 'candidate').length;
+                return `
+              <tr class="row-click" data-contact-open="${esc(c.id)}">
                 <td><strong>${esc(c.name)}</strong></td>
                 <td>${esc(c.company)}</td>
-                <td class="small"><div>${esc(c.phone)}</div><div class="muted">${esc(c.email)}</div></td>
+                <td class="small">${leads.map((l) => `${esc(l.title.split(' — ')[1] || l.title)} · ${fmtCny(l.valueCents)} · ${esc(stageName(l.stage))}`).join('<br>') || '<span class="muted">暂无</span>'}</td>
                 <td><span class="badge outline">${esc(c.source)}</span></td>
                 <td>${c.tags.map((t) => `<span class="badge">${esc(t)}</span>`).join(' ')}</td>
-                <td><span class="badge info">${c.memories.length} 条</span></td>
-              </tr>`
-              )
+                <td><span class="badge info">${c.memories.length} 条</span>${cand ? ` <span class="badge warning">${cand} 待审</span>` : ''}</td>
+              </tr>`;
+              })
               .join('')}
           </tbody>
         </table>
       </div>
+      ${drawer}
     `;
   }
 
@@ -888,10 +867,10 @@ window.DemoViews = (function () {
           return renderMemory(state);
         case '/app/replay':
           return window.ReplayViews ? window.ReplayViews.renderReplay() : '';
-        case '/app/eval-report':
-          return window.ReplayViews ? window.ReplayViews.renderReport() : '';
+        case '/app/actions':
+          return window.ApprovalViews ? window.ApprovalViews.renderActions(state) : '';
         case '/app/ai/evals':
-          return renderEvals(state);
+          return window.ReplayViews ? window.ReplayViews.renderReport() : '';
         case '/app/kanban':
           return renderKanban(state);
         case '/app/contacts':
