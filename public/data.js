@@ -9,6 +9,14 @@ window.DEMO_NAV_GROUPS = [
     ],
   },
   {
+    id: 'real',
+    label: '真实运行（本机实测）',
+    items: [
+      { path: '/app/replay', label: '真实运行回放', icon: 'flow', badge: '6' },
+      { path: '/app/eval-report', label: '300 次评测报告', icon: 'chart' },
+    ],
+  },
+  {
     id: 'ai',
     label: 'Agent 操作 CRM',
     items: [

@@ -886,6 +886,10 @@ window.DemoViews = (function () {
           return renderWorkbench(state);
         case '/app/ai/memory':
           return renderMemory(state);
+        case '/app/replay':
+          return window.ReplayViews ? window.ReplayViews.renderReplay() : '';
+        case '/app/eval-report':
+          return window.ReplayViews ? window.ReplayViews.renderReport() : '';
         case '/app/ai/evals':
           return renderEvals(state);
         case '/app/kanban':
