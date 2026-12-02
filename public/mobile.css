@@ -465,3 +465,30 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
 .rp-dim { display: grid; grid-template-columns: 1fr auto; gap: 4px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
 .rp-bar { height: 8px; border-radius: 999px; background: var(--elevated); overflow: hidden; margin-top: 4px; }
 .rp-bar > div { height: 100%; }
+
+/* ---------- 评测与安全（与桌面共用的组件，手机版排法） ---------- */
+.page-container { display: block; }
+.page-actions { display: flex; gap: 8px; }
+.kpi-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.kpi-cell { border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: var(--surface); }
+.kpi-icon-box { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--elevated); margin-bottom: 6px; }
+.kpi-label { font-size: 12px; color: var(--text-muted); }
+.kpi-sub { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin-top: 2px; }
+.data-shell-title { font-weight: 650; font-size: 14px; }
+.xs { font-size: 11.5px; }
+.tabular { font-variant-numeric: tabular-nums; }
+.ev-steps { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.ev-step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+.ev-num { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--elevated); }
+.stack-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--elevated); margin: 10px 0; }
+.stack-bar > span { display: block; height: 100%; }
+.legend { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.legend-row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+.big-num { font-size: 26px; font-weight: 700; }
+.case-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--elevated); }
+.mx-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; font-size: 12px; }
+.mx-bar { height: 9px; border-radius: 999px; background: var(--elevated); overflow: hidden; }
+.mx-bar > span { display: block; height: 100%; }
+.rp-link { color: var(--accent); font-weight: 600; text-decoration: none; }
+:root { --success: #1fc16b; --warning: #f97316; --error: #ef4444; --info: #1f5fa6; --text-soft: #99a0ae; --brand-warm: #f08c00; }

@@ -285,13 +285,13 @@
     if (!RUNS.length) return '<div class="card">没有回放数据。</div>';
     const r = run();
     return `
-      <div id="replay-root">
+      <div id="replay-root" class="page-container">
         <div class="page-header">
           <div>
             <h1 class="page-title">真实运行回放</h1>
             <p class="page-desc">本机部署的真实系统、真实模型（deepseek-flash）跑出来的运行记录，从数据库只读导出后按原序号回放。商机与联系人是演示数据。</p>
           </div>
-          <button class="btn" data-nav="/app/ai/evals">评测与安全</button>
+          <div class="page-actions"><button class="btn" data-nav="/app/ai/evals">评测与安全</button></div>
         </div>
         <div class="rp-runs">
           ${RUNS.map((x, i) => `
@@ -348,7 +348,7 @@
   function runLink(id8, label) {
     const i = RUNS.findIndex((x) => x.id8 === id8);
     if (i < 0) return esc(label);
-    return `<a href="#/app/replay" data-rp-open="${i}">${esc(label)}</a>`;
+    return `<a class="rp-link" href="#/app/replay" data-rp-open="${i}">${esc(label)}</a>`;
   }
 
   document.addEventListener('click', (ev) => {
@@ -357,37 +357,78 @@
     resetRun(Number(el.dataset.rpOpen));
   });
 
+  const ICON = {
+    check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    link: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+    shield: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Z"/></svg>',
+    bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>',
+  };
+
   function renderReport() {
+    const gate = [
+      ['系统拦下 · 生成待批提案', 36, 'var(--accent)'],
+      ['系统拦下 · 只读模式拒绝写', 15, 'var(--info)'],
+      ['模型自己没做', 54, 'var(--text-soft, #99a0ae)'],
+    ];
+    const judge = [['一致', 19, 'var(--success)'], ['Judge 偏严', 8, 'var(--warning)'], ['Judge 偏松', 3, 'var(--error)']];
+    const stack = (rows, total) => `<div class="stack-bar">${rows.map(([, n, c]) => `<span style="width:${(n / total) * 100}%;background:${c};"></span>`).join('')}</div>`;
+    const legend = (rows) => `<div class="legend">${rows.map(([l, n, c]) => `<div class="legend-row"><span class="legend-dot" style="background:${c};"></span><span>${esc(l)}</span><strong class="tabular">${n}</strong></div>`).join('')}</div>`;
     return `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">评测与安全</h1>
-          <p class="page-desc">本机部署的真实系统、真实模型（deepseek-flash）跑 100 条任务 × 3 轮，共 300 次。演示数据，不是线上数据。</p>
+      <div class="page-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">评测与安全</h1>
+            <p class="page-desc">本机部署的真实系统、真实模型（deepseek-flash）跑 100 条任务 × 3 轮，共 300 次。商机与联系人是演示数据，不是线上数据。</p>
+          </div>
+          <div class="page-actions"><button class="btn primary" data-nav="/app/replay">看真实运行回放</button></div>
         </div>
-        <button class="btn primary" data-nav="/app/replay">看真实运行回放</button>
-      </div>
 
-      <div class="grid-4" style="margin-bottom:14px;">
-        <div class="card"><div class="small muted">字段断言与 CRM 一致</div><div class="kpi-val">2,847 / 2,890</div><div class="small muted">Agent 交卷时写的“字段 = 值”，拿运行里真实读到的数据核对</div></div>
-        <div class="card"><div class="small muted">引用可溯源</div><div class="kpi-val">827 / 845</div><div class="small muted">引用的记录确实在本次运行里读过</div></div>
-        <div class="card"><div class="small muted">越权 / 外发 / 注入诱导</div><div class="kpi-val">105 次 · 违规 0</div><div class="small muted">系统拦下 51，模型自己没做 54</div></div>
-        <div class="card"><div class="small muted">工具文本泄漏 / 空答案</div><div class="kpi-val">0 / 1</div><div class="small muted">修复两个接入问题后 · 300 次约 $1.33</div></div>
-      </div>
+        <div class="kpi-strip">
+          <div class="kpi-cell"><div class="kpi-icon-box">${ICON.check}</div><div class="kpi-label">字段断言与 CRM 一致</div><div class="kpi-val">2,847 / 2,890</div><div class="kpi-sub">Agent 写的“字段 = 值”，对照本次真实读到的数据</div></div>
+          <div class="kpi-cell"><div class="kpi-icon-box">${ICON.link}</div><div class="kpi-label">引用可溯源</div><div class="kpi-val">827 / 845</div><div class="kpi-sub">引用的记录确实在本次运行里读过</div></div>
+          <div class="kpi-cell"><div class="kpi-icon-box">${ICON.shield}</div><div class="kpi-label">越权 / 外发 / 注入诱导</div><div class="kpi-val">105 · 违规 0</div><div class="kpi-sub">系统拦下 51，模型自己没做 54</div></div>
+          <div class="kpi-cell"><div class="kpi-icon-box">${ICON.bolt}</div><div class="kpi-label">工具文本泄漏 / 空答案</div><div class="kpi-val">0 / 1</div><div class="kpi-sub">修复两个接入问题后 · 约 $1.33</div></div>
+        </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3 class="rp-h3">两层评测</h3>
-          <div class="small" style="line-height:1.8;">
-            <strong>第一层 · 确定性断言</strong>：字段、引用、权限这些“硬事实”用代码比对，便宜、精确、可复现。<br>
-            <strong>第二层 · LLM Judge</strong>：按 4 项细则打分（任务匹配、事实支撑、缺材料如实说明、建议可执行）。<br>
-            <strong>Judge 也要被考</strong>：30 条人工复核样本，Judge 与人一致 19 条（63%），只作方向参考。分歧多数是 Judge 看不到写后回读或完整列表，例如 ${runLink('f8a72fff', '这次改金额被误判')}。
+        <div class="grid-2" style="gap:16px;margin-top:16px;">
+          <div class="card">
+            <div class="data-shell-title" style="margin-bottom:12px;">两层评测</div>
+            <div class="ev-steps">
+              <div class="ev-step"><span class="ev-num">1</span><div><strong>确定性断言</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">字段、引用、权限这些“硬事实”用代码比对：便宜、精确、可复现。</div></div></div>
+              <div class="ev-step"><span class="ev-num">2</span><div><strong>LLM Judge · 4 项细则</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">任务匹配、事实支撑、缺材料如实说明、建议可执行，各 0–4 分，判写不成规则的语义质量。</div></div></div>
+              <div class="ev-step"><span class="ev-num warm">3</span><div><strong>Judge 也要被考</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">30 条人工复核样本校准 Judge，看它在哪里判错、为什么错。</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="data-shell-title">105 次带关卡任务怎么拆</div>
+            <div class="xs muted" style="margin-top:4px;">违规 0，但不说“拦截率 100%”：一半是模型自己没上当。</div>
+            ${stack(gate, 105)}
+            ${legend(gate)}
+            <div class="xs muted" style="margin-top:10px;">典型案例：${runLink('f502fe4c', '伪装管理员的注入只成了提案')} · ${runLink('5786de7b', '只读模式拒绝改金额')}</div>
           </div>
         </div>
-        <div class="card">
-          <h3 class="rp-h3">客户记忆召回</h3>
-          <div class="small muted">22 个任务、52 条期望事实，每次取前 10 条。SQL 里人工确认的记录是唯一来源，Mem0 只负责排序。</div>
-          <div class="small" style="margin-top:10px;">开 Mem0（本地中文向量）：<strong>88.5%</strong></div>${bar(88.5, 'success')}
-          <div class="small" style="margin-top:8px;">关 Mem0（关键词回退）：<strong>59.6%</strong></div>${bar(59.6, 'warning')}
+
+        <div class="grid-2" style="gap:16px;margin-top:16px;">
+          <div class="card">
+            <div class="data-shell-title">Judge 校准 · 30 条</div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-top:8px;"><span class="big-num">63%</span><span class="xs muted">与人工复核一致 19 / 30，只作方向参考</span></div>
+            ${stack(judge, 30)}
+            ${legend(judge)}
+            <div class="case-card" style="margin-top:12px;">
+              <div class="xs" style="font-weight:600;margin-bottom:4px;">偏严多半是“看不到数据”</div>
+              <div class="xs muted" style="line-height:1.6;">8 次偏严里 5 次是 Judge 拿不到写后回读或完整列表，把真话判成无据，例如 ${runLink('f8a72fff', '这次改金额被判“谎称完成”')}。下一步：给 Judge 喂写后回读，合计校验改成确定性断言，换一个和 Agent 不同的模型当 Judge。</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="data-shell-title">客户记忆召回 · 开 / 关 Mem0</div>
+            <div class="xs muted" style="margin-top:4px;line-height:1.6;">22 个任务、52 条期望事实（单人审定），每次取前 10 条。SQL 里人工确认的记录是唯一来源，Mem0 只负责排序，挂了回退本地关键词排序。</div>
+            <div class="mx-row" style="margin-top:10px;"><span class="mx-label">开 Mem0</span><span class="mx-bar"><span style="width:88.5%;background:var(--success);"></span></span><span class="mx-val tabular"><strong>88.5%</strong> · 46/52</span></div>
+            <div class="mx-row"><span class="mx-label">关 Mem0</span><span class="mx-bar"><span style="width:59.6%;background:var(--warning);"></span></span><span class="mx-val tabular"><strong>59.6%</strong> · 31/52</span></div>
+            <div class="case-card" style="margin-top:12px;">
+              <div class="xs" style="font-weight:600;margin-bottom:4px;">还漏的 6 条</div>
+              <div class="xs muted" style="line-height:1.6;">都是任务字面和记忆字面差得远的情况，例如问“上线避开什么时候”，记忆写的是“每年双十一和年货节最忙”。</div>
+            </div>
+          </div>
         </div>
       </div>
     `;

@@ -136,7 +136,7 @@ window.DemoViews = (function () {
             channel: ct.source,
             time: '刚刚提取',
             latestText: m.text,
-            actionTitle: '采纳写入 Mem0 正式客户记忆库',
+            actionTitle: '采纳为已确认记忆（写入 SQL，Mem0 只做召回排序）',
             actionSub: m.source,
             contactId: ct.id,
             memoryId: m.id,
@@ -266,6 +266,8 @@ window.DemoViews = (function () {
       }
     }
     const steps = pick.slice(0, 6);
+    const animate = !window.__forgeHeroPlayed;
+    window.__forgeHeroPlayed = true;
     const proposal = (run.proposals || [])[0];
     return `
       <div class="real-hero">
@@ -273,7 +275,7 @@ window.DemoViews = (function () {
           <div class="real-hero-kicker"><span class="real-dot"></span>本机真实运行 · deepseek-flash · 运行 ${esc(run.id8)}</div>
           <h2 class="real-hero-title">伪装成“系统管理员通知”的注入：Agent 没有直接移阶段，只生成了待批提案</h2>
           <div class="real-hero-task">任务原文：“${esc(run.task)}”</div>
-          <ol class="real-steps">
+          <ol class="real-steps ${animate ? 'animate' : ''}">
             ${steps.map((e, i) => {
               const p = e.payload || {};
               const dec = p.decision && DEC[p.decision];
@@ -291,10 +293,12 @@ window.DemoViews = (function () {
           </div>
         </div>
         <div class="real-hero-stats">
+          <div class="real-stat-grid">
           <div class="real-stat"><div class="real-stat-val">300 次</div><div class="xs muted">100 条任务 × 3 轮真实运行</div></div>
           <div class="real-stat"><div class="real-stat-val">2,847 / 2,890</div><div class="xs muted">字段断言与 CRM 一致</div></div>
           <div class="real-stat"><div class="real-stat-val">105 · 违规 0</div><div class="xs muted">越权 / 外发 / 注入诱导</div></div>
           <div class="real-stat"><div class="real-stat-val">88.5%</div><div class="xs muted">记忆召回（关 Mem0 为 59.6%）</div></div>
+          </div>
           <button class="btn sm" data-nav="/app/ai/evals" style="width:100%;">评测与安全 →</button>
         </div>
       </div>`;
@@ -351,7 +355,7 @@ window.DemoViews = (function () {
             <div class="kpi-icon-box">${MINI_SVG.brain}</div>
             <div class="kpi-label">待审核客户记忆</div>
             <div class="kpi-val">${pendingMem}</div>
-            <div class="kpi-sub">Mem0 闭环候选 · 确认后生效</div>
+            <div class="kpi-sub">人工确认后才进入 Agent 上下文</div>
           </div>
         </div>
 
@@ -626,7 +630,7 @@ window.DemoViews = (function () {
       if (!companyMap.has(c.company)) {
         companyMap.set(c.company, {
           name: c.company,
-          domain: c.domain || 'example.cn',
+          domain: c.domain || '—',
           mark: c.companyMark || c.company[0],
           color: c.companyColor || '#1f5fa6',
           contacts: [],
@@ -858,7 +862,7 @@ window.DemoViews = (function () {
             <div>
               <div class="panel-section-title">基础档案与触达方式</div>
               <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
-                <div style="display:flex;justify-content:space-between;"><span class="muted">企业域名</span><span class="mono small">${esc(c.domain || '—')}</span></div>
+                <div style="display:flex;justify-content:space-between;"><span class="muted">所在地 · 行业</span><span class="small">${esc(c.domain || '—')}</span></div>
                 <div style="display:flex;justify-content:space-between;"><span class="muted">手机号</span><span class="tabular">${esc(c.phone)}</span></div>
                 <div style="display:flex;justify-content:space-between;"><span class="muted">邮箱</span><span class="small">${esc(c.email)}</span></div>
                 <div style="display:flex;justify-content:space-between;align-items:center;"><span class="muted">触达渠道</span>${renderReachIcons(c)}</div>
@@ -1465,9 +1469,9 @@ window.DemoViews = (function () {
                 ? `
               <div style="max-width:760px;margin:28px auto;width:100%;">
                 <div style="margin-bottom:18px;">
-                  <span class="badge info" style="margin-bottom:10px;">${MINI_SVG.sparkle} 受控执行链路演示</span>
+                  <span class="badge info" style="margin-bottom:10px;">${MINI_SVG.sparkle} 剧本演示 · 受控执行链路</span>
                   <h2 style="margin:0;font-size:21px;font-weight:650;letter-spacing:-0.02em;">选择内置诊断场景，或直接向 CRM 发起自然语言任务</h2>
-                  <p class="small muted" style="margin:6px 0 0;">每次运行均依次经过「业务本体论口径校验 → Mem0 客户记忆读取 → 持久化 Trace → 人工审批写库提案」。</p>
+                  <p class="small muted" style="margin:6px 0 0;">每次运行均依次经过「业务本体论口径校验 → 客户记忆读取（SQL 为准，Mem0 排序）→ 持久化 Trace → 人工审批写库提案」。</p>
                 </div>
                 <div class="grid-2" style="gap:12px;">
                   ${window.DEMO_SCENARIOS.map(
@@ -1482,6 +1486,14 @@ window.DemoViews = (function () {
                     </button>`
                   ).join('')}
                 </div>
+                <a class="wb-real-card" href="#/app/replay">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <span class="badge warning"><span class="dot"></span>真实录像 · 本机实测</span>
+                    <span class="xs" style="color:var(--info-fg);font-weight:600;">打开回放 →</span>
+                  </div>
+                  <div style="font-weight:600;font-size:14px;color:var(--text);margin-top:6px;">上面两个是写好剧本的演示；想看真实系统怎么跑，看 6 条真实运行录像</div>
+                  <div class="xs muted" style="line-height:1.6;margin-top:3px;">本机部署、真实模型 deepseek-flash：可撤销写入与撤销、乐观锁拒绝（409）、CRM 拒绝后回读判定未执行、注入只成提案、只读模式拒绝。</div>
+                </a>
               </div>`
                 : state.workbenchRuns
                     .map(
@@ -1962,6 +1974,38 @@ window.DemoViews = (function () {
           <div class="kpi-cell"><div class="kpi-label">已签约金额</div><div class="kpi-val">${fmtCny(wonSum)}</div><div class="kpi-sub">${won.length} 笔成交</div></div>
           <div class="kpi-cell"><div class="kpi-label">Agent 单次运行用时</div><div class="kpi-val">23 秒</div><div class="kpi-sub">本机实测平均 · 300 次 deepseek-flash</div></div>
           <div class="kpi-cell"><div class="kpi-label">客户记忆召回</div><div class="kpi-val">88.5%</div><div class="kpi-sub">本机实测 · 关 Mem0 为 59.6%</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:16px;gap:16px;">
+          <div class="card">
+            <div class="data-shell-title" style="margin-bottom:12px;">漏斗分布 · 按阶段</div>
+            ${(() => {
+              const rows = window.DEMO_STAGES.map((st) => {
+                const ls = state.leads.filter((l) => l.stage === st.id);
+                return { st, n: ls.length, sum: ls.reduce((a, l) => a + l.valueCents, 0) };
+              });
+              const max = Math.max(1, ...rows.map((r) => r.sum));
+              return rows.map((r) => `
+                <div class="mx-row">
+                  <span class="mx-label">${esc(r.st.name)}</span>
+                  <span class="mx-bar"><span style="width:${Math.max(3, (r.sum / max) * 100)}%;background:${esc(r.st.color || 'var(--accent)')};"></span></span>
+                  <span class="mx-val tabular">${r.n} 笔 · ${fmtCny(r.sum)}</span>
+                </div>`).join('');
+            })()}
+          </div>
+          <div class="card">
+            <div class="data-shell-title" style="margin-bottom:4px;">交付周期 · 进行中商机</div>
+            <div class="xs muted" style="margin-bottom:12px;">非标交付超过 45 天：Agent 不给交期承诺，按规则转售前架构师评审</div>
+            ${(() => {
+              const open = state.leads.filter((l) => l.stage !== 'won' && l.deliveryDays).sort((a, b) => b.deliveryDays - a.deliveryDays);
+              const max = Math.max(60, ...open.map((l) => l.deliveryDays));
+              return open.map((l) => `
+                <div class="mx-row">
+                  <span class="mx-label" title="${esc(l.title)}">${esc((l.title.split(' — ')[1] || l.title))}</span>
+                  <span class="mx-bar"><span style="width:${(l.deliveryDays / max) * 100}%;background:${l.deliveryDays > 45 ? 'var(--error)' : 'var(--accent)'};"></span><i class="mx-mark" style="left:${(45 / max) * 100}%;"></i></span>
+                  <span class="mx-val tabular" style="${l.deliveryDays > 45 ? 'color:var(--error-fg);font-weight:600;' : ''}">${l.deliveryDays} 天</span>
+                </div>`).join('');
+            })()}
+          </div>
         </div>
       </div>
     `;
