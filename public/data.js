@@ -51,10 +51,11 @@ window.DEMO_NAV_GROUPS = [
 ];
 
 window.DEMO_STAGES = [
-  { id: 'new', name: '新线索', color: '#335cff' },
-  { id: 'contacted', name: '需求调研', color: '#8b5cf6' },
-  { id: 'proposal', name: '方案与报价', color: '#f97316' },
-  { id: 'won', name: '已签约', color: '#1fc16b' },
+  { id: 'new', name: '线索', color: '#1f5fa6' },
+  { id: 'survey', name: '现场勘察', color: '#8b5cf6' },
+  { id: 'proposal', name: '方案与技术协议', color: '#f08c00' },
+  { id: 'negotiation', name: '商务谈判', color: '#0d9488' },
+  { id: 'won', name: '签约', color: '#1fc16b' },
 ];
 
 window.createInitialDemoState = function createInitialDemoState() {
@@ -97,7 +98,7 @@ window.createInitialDemoState = function createInitialDemoState() {
         domain: 'hengtuo-auto.example',
         companyLogo: 'star',
         companyMark: '恒',
-        companyColor: '#335cff',
+        companyColor: '#1f5fa6',
         avatarTone: 'tone-blue',
         email: 'sun.qihang@example.test',
         phone: '+86 000-0000-0001',
@@ -278,13 +279,20 @@ window.createInitialDemoState = function createInitialDemoState() {
       },
     ],
     leads: [
-      { id: 'l-1', title: '孙启航 — 焊点视觉质检改造', stage: 'new', valueCents: 36800000, contactId: 'c-1', tags: ['待跟进'], staleHours: 4, owner: '马民浩' },
-      { id: 'l-6', title: '秦玉 — 除尘设备工业网关部署', stage: 'new', valueCents: 26800000, contactId: 'c-6', tags: ['高意向'], staleHours: 2, owner: '马民浩' },
-      { id: 'l-2', title: '何嘉宁 — AGV 年度维保', stage: 'contacted', valueCents: 12600000, contactId: 'c-2', tags: ['技术对接'], staleHours: 18, owner: '马民浩' },
-      { id: 'l-8', title: '吴婷 — 注塑件 AI 视觉分拣', stage: 'contacted', valueCents: 48000000, contactId: 'c-8', tags: ['案例跟进'], staleHours: 14, owner: '马民浩' },
-      { id: 'l-3', title: '邓雅琳 — MES 设备数据采集', stage: 'proposal', valueCents: 48500000, contactId: 'c-3', tags: ['采购预审'], staleHours: 52, owner: '马民浩' },
-      { id: 'l-4', title: '梁振东 — 电芯模组非标整线', stage: 'proposal', valueCents: 92000000, contactId: 'c-4', tags: ['交期评审'], staleHours: 76, owner: '马民浩' },
-      { id: 'l-5', title: '罗晓彤 — 冲压线视觉检测一期', stage: 'won', valueCents: 21000000, contactId: 'c-5', tags: ['已成交'], staleHours: 0, owner: '马民浩' },
+      { id: 'l-1', title: '孙启航 — 焊点视觉质检改造', stage: 'new', valueCents: 36800000, contactId: 'c-1', tags: ['待跟进'], staleHours: 4, owner: '马民浩',
+        scope: '焊装线 2 条 · 检测工位 12 个', deliveryDays: 42, survey: '待预约', techAgreement: '未开始' },
+      { id: 'l-6', title: '秦玉 — 除尘设备工业网关部署', stage: 'survey', valueCents: 26800000, contactId: 'c-6', tags: ['高意向'], staleHours: 2, owner: '马民浩',
+        scope: '除尘设备 20 台 · 2 个厂区', deliveryDays: 30, survey: '已预约 · 周四', techAgreement: '未开始' },
+      { id: 'l-8', title: '吴婷 — 注塑件 AI 视觉分拣', stage: 'survey', valueCents: 48000000, contactId: 'c-8', tags: ['案例跟进'], staleHours: 14, owner: '马民浩',
+        scope: '注塑机 16 台 · 分拣工位 4 个', deliveryDays: 40, survey: '待预约', techAgreement: '未开始' },
+      { id: 'l-3', title: '邓雅琳 — MES 设备数据采集', stage: 'proposal', valueCents: 48500000, contactId: 'c-3', tags: ['采购预审'], staleHours: 52, owner: '马民浩',
+        scope: '数控设备 86 台 · 采集点位 1,240 个', deliveryDays: 35, survey: '已完成', techAgreement: '待客户预审' },
+      { id: 'l-4', title: '梁振东 — 电芯模组非标整线', stage: 'proposal', valueCents: 92000000, contactId: 'c-4', tags: ['交期评审'], staleHours: 76, owner: '马民浩',
+        scope: '电芯模组整线 1 条（非标）', deliveryDays: 60, survey: '已预约 · 周五', techAgreement: '待架构师评审' },
+      { id: 'l-2', title: '何嘉宁 — AGV 年度维保', stage: 'negotiation', valueCents: 12600000, contactId: 'c-2', tags: ['续约报价'], staleHours: 18, owner: '马民浩',
+        scope: 'AGV 12 台 · 2 个车间', deliveryDays: 15, survey: '已完成', techAgreement: '已确认' },
+      { id: 'l-5', title: '罗晓彤 — 冲压线视觉检测一期', stage: 'won', valueCents: 21000000, contactId: 'c-5', tags: ['已成交'], staleHours: 0, owner: '马民浩',
+        scope: '冲压线 1 条 · 检测工位 6 个', deliveryDays: 40, survey: '已完成', techAgreement: '已确认' },
     ],
     tasks: [
       { id: 't-1', title: '回访孙启航：确认焊点缺陷类型与 6 秒节拍要求', dueLabel: '已逾期 2 小时', priority: 'urgent', status: 'pending', contactId: 'c-1', leadId: 'l-1' },

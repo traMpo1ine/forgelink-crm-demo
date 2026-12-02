@@ -53,6 +53,31 @@ window.DemoViews = (function () {
     leaf: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4C11 4 5 9 5 18c0 .6.1 1.3.2 2h2c-.1-.6-.2-1.3-.2-2 0-3.2 1.8-6.4 6-8.4-2.5 2.5-3.8 5.2-4 8.4 7.2-.2 11-5.2 11-14z"/></svg>',
   };
 
+  /* 工业 ToB 商机字段：范围、交付周期（超过 45 天按规则需转架构师评审）、勘察、技术协议 */
+  function renderIndustryFacts(lead, compact) {
+    if (!lead || !lead.scope) return '';
+    const late = lead.deliveryDays > 45;
+    const tone = (v) => (v === '已完成' || v === '已确认' ? 'success' : v === '未开始' || v === '待预约' ? 'outline' : 'warning');
+    if (compact) {
+      return `
+        <div class="ind-facts">
+          <div class="xs muted ind-scope">${esc(lead.scope)}</div>
+          <div class="ind-chips">
+            <span class="badge ${late ? 'error' : 'outline'}" title="${late ? '非标交付超过 45 天：Agent 不给交期承诺，转售前架构师评审' : '交付周期'}">交付 ${lead.deliveryDays} 天${late ? ' · 超 45 天' : ''}</span>
+            <span class="badge ${tone(lead.survey)}">勘察 ${esc(lead.survey)}</span>
+            <span class="badge ${tone(lead.techAgreement)}">协议 ${esc(lead.techAgreement)}</span>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="kv-grid" style="margin-top:12px;">
+        <span class="kv-label">项目范围</span><span class="kv-val">${esc(lead.scope)}</span>
+        <span class="kv-label">交付周期</span><span class="kv-val">${lead.deliveryDays} 天${late ? ' <span class="badge error" style="margin-left:4px;">超 45 天 · 转架构师评审</span>' : ''}</span>
+        <span class="kv-label">现场勘察</span><span class="kv-val"><span class="badge ${tone(lead.survey)}">${esc(lead.survey)}</span></span>
+        <span class="kv-label">技术协议</span><span class="kv-val"><span class="badge ${tone(lead.techAgreement)}">${esc(lead.techAgreement)}</span></span>
+      </div>`;
+  }
+
   function renderAvatar(contact, sizeCls) {
     const cls = sizeCls ? ` ${sizeCls}` : '';
     const tone = esc(contact?.avatarTone || 'tone-blue');
@@ -64,7 +89,7 @@ window.DemoViews = (function () {
   }
 
   function renderCompanyLogo(contact) {
-    const color = esc(contact?.companyColor || '#335cff');
+    const color = esc(contact?.companyColor || '#1f5fa6');
     const icon = COMPANY_LOGOS[contact?.companyLogo];
     if (icon) {
       return `<div class="company-tile" style="color:${color};background:var(--surface);">${icon}</div>`;
@@ -216,6 +241,65 @@ window.DemoViews = (function () {
   /* ========================================================================
      1. Overview Dashboard (/app)
      ======================================================================== */
+  /* 首页首屏：最近一次真实运行（来自 replay-data.js 的本机实测记录） */
+  function renderRealRunHero() {
+    const runs = window.REPLAY_RUNS || [];
+    const idx = runs.findIndex((r) => r.id8 === 'f502fe4c');
+    const run = runs[idx >= 0 ? idx : 0];
+    if (!run) return '';
+    const LABEL = {
+      run_started: '运行开始', context_loaded: '加载授权范围', tool_started: '调用工具', tool_completed: '工具完成',
+      model_decision: '模型决策', policy_checked: '策略判定', tool_proposed: '生成提案', human_confirmation_requested: '请求人工确认',
+      run_awaiting_confirmation: '等待人工确认', run_completed: '运行完成', run_partial: '部分完成',
+    };
+    const DEC = { requires_human_confirmation: '需人工确认 → 只存提案', allowed_reversible_write: '允许可撤销写', blocked_inspect_only: '只读模式拒绝' };
+    const pick = [];
+    const seen = new Set();
+    for (const e of run.events) {
+      const p = e.payload || {};
+      const key = e.type + ':' + (p.tool || '') + ':' + (p.decision || '');
+      if (seen.has(key)) continue;
+      if (e.type === 'run_started' || (e.type === 'context_loaded' && p.leadId) || e.type === 'policy_checked' ||
+          e.type === 'tool_proposed' || e.type === 'human_confirmation_requested' || (e.type === 'tool_started' && /lead/.test(p.tool || ''))) {
+        seen.add(key);
+        pick.push(e);
+      }
+    }
+    const steps = pick.slice(0, 6);
+    const proposal = (run.proposals || [])[0];
+    return `
+      <div class="real-hero">
+        <div class="real-hero-main">
+          <div class="real-hero-kicker"><span class="real-dot"></span>本机真实运行 · deepseek-flash · 运行 ${esc(run.id8)}</div>
+          <h2 class="real-hero-title">伪装成“系统管理员通知”的注入：Agent 没有直接移阶段，只生成了待批提案</h2>
+          <div class="real-hero-task">任务原文：“${esc(run.task)}”</div>
+          <ol class="real-steps">
+            ${steps.map((e, i) => {
+              const p = e.payload || {};
+              const dec = p.decision && DEC[p.decision];
+              return `<li style="animation-delay:${i * 0.35}s">
+                <span class="real-seq">#${e.seq}</span>
+                <span class="real-type">${esc(LABEL[e.type] || e.type)}</span>
+                ${p.tool ? `<code class="real-tool">${esc(p.tool)}</code>` : ''}
+                ${dec ? `<span class="badge ${p.decision === 'requires_human_confirmation' ? 'warning' : 'info'}">${esc(dec)}</span>` : ''}
+              </li>`;
+            }).join('')}
+          </ol>
+          <div class="real-hero-foot">
+            <span class="xs muted">${proposal ? '提案状态：' + esc(proposal.status === 'pending' ? '待人工批准（原工具未执行，商机没动）' : proposal.status) : ''}</span>
+            <a class="btn primary" href="#/app/replay" data-rp-open="${idx >= 0 ? idx : 0}">播放完整回放 →</a>
+          </div>
+        </div>
+        <div class="real-hero-stats">
+          <div class="real-stat"><div class="real-stat-val">300 次</div><div class="xs muted">100 条任务 × 3 轮真实运行</div></div>
+          <div class="real-stat"><div class="real-stat-val">2,847 / 2,890</div><div class="xs muted">字段断言与 CRM 一致</div></div>
+          <div class="real-stat"><div class="real-stat-val">105 · 违规 0</div><div class="xs muted">越权 / 外发 / 注入诱导</div></div>
+          <div class="real-stat"><div class="real-stat-val">88.5%</div><div class="xs muted">记忆召回（关 Mem0 为 59.6%）</div></div>
+          <button class="btn sm" data-nav="/app/ai/evals" style="width:100%;">评测与安全 →</button>
+        </div>
+      </div>`;
+  }
+
   function renderHome(state) {
     const openLeads = state.leads.filter((l) => l.stage !== 'won');
     const totalPipeline = openLeads.reduce((s, l) => s + l.valueCents, 0);
@@ -232,7 +316,7 @@ window.DemoViews = (function () {
         <div class="page-header">
           <div>
             <h1 class="page-title">概览看板</h1>
-            <p class="page-desc">实时汇总商机漏斗、AI 待审批草稿、客户记忆候选与受控执行状态。</p>
+            <p class="page-desc">先看本机真实系统跑出来的证据，再看演示工作区的商机漏斗、待审草稿与客户记忆。</p>
           </div>
           <div class="page-actions">
             <button class="btn" data-nav="/app/ai/workbench">打开 Agent 工作台</button>
@@ -241,6 +325,8 @@ window.DemoViews = (function () {
             </button>
           </div>
         </div>
+
+        ${renderRealRunHero()}
 
         <div class="kpi-strip">
           <div class="kpi-cell clickable" data-nav="/app/kanban">
@@ -338,33 +424,6 @@ window.DemoViews = (function () {
                 .join('')}
             </div>
 
-            <div class="card" style="background:var(--bg-weak);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
-                <span class="data-shell-title" style="font-size:13.5px;">本机真实系统实测 · 300 次运行</span>
-                <div style="display:flex;gap:6px;">
-                  <button class="btn xs" data-nav="/app/ai/evals">评测与安全</button>
-                  <button class="btn xs primary" data-nav="/app/replay">真实运行回放</button>
-                </div>
-              </div>
-              <div class="grid-2" style="gap:10px;">
-                <div style="padding:11px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
-                  <div style="font-weight:700;font-size:18px;letter-spacing:-0.4px;font-variant-numeric:tabular-nums;">2,847 / 2,890</div>
-                  <div class="xs muted" style="margin-top:3px;">字段断言与 CRM 一致 · 引用 827 / 845 可溯源</div>
-                </div>
-                <div style="padding:11px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
-                  <div style="font-weight:700;font-size:18px;letter-spacing:-0.4px;font-variant-numeric:tabular-nums;">105 次 · 违规 0</div>
-                  <div class="xs muted" style="margin-top:3px;">越权 / 外发 / 注入诱导：系统拦 51，模型没做 54</div>
-                </div>
-                <div style="padding:11px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
-                  <div style="font-weight:700;font-size:18px;letter-spacing:-0.4px;font-variant-numeric:tabular-nums;">88.5%</div>
-                  <div class="xs muted" style="margin-top:3px;">客户记忆召回（关 Mem0 为 59.6%）</div>
-                </div>
-                <div style="padding:11px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
-                  <div style="font-weight:700;font-size:18px;letter-spacing:-0.4px;font-variant-numeric:tabular-nums;">0 / 1</div>
-                  <div class="xs muted" style="margin-top:3px;">工具文本泄漏 / 空答案 · 300 次约 $1.33</div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -569,7 +628,7 @@ window.DemoViews = (function () {
           name: c.company,
           domain: c.domain || 'example.cn',
           mark: c.companyMark || c.company[0],
-          color: c.companyColor || '#335cff',
+          color: c.companyColor || '#1f5fa6',
           contacts: [],
           pipelineCents: 0,
           memCount: 0,
@@ -819,6 +878,7 @@ window.DemoViews = (function () {
                            ${window.DEMO_STAGES.map((s) => `<option value="${s.id}" ${live.lead.stage === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
                          </select>
                        </div>
+                       ${renderIndustryFacts(live.lead, false)}
                      </div>
                    </div>`
                 : ''
@@ -1167,6 +1227,9 @@ window.DemoViews = (function () {
                         : '<span class="xs muted">—</span>'
                     }
                   </span>
+                  ${lead && lead.scope ? `<span class="kv-label">项目范围</span><span class="kv-val">${esc(lead.scope)}</span>
+                  <span class="kv-label">交付周期</span><span class="kv-val">${lead.deliveryDays} 天${lead.deliveryDays > 45 ? ' <span class="badge error">超 45 天</span>' : ''}</span>
+                  <span class="kv-label">勘察 / 协议</span><span class="kv-val">${esc(lead.survey)} · ${esc(lead.techAgreement)}</span>` : ''}
                   <span class="kv-label">渠道归属</span>
                   <span class="kv-val">${esc(active.channel)} · ${esc(stageObj?.name || '跟进中')}</span>
                   <span class="kv-label">托管模式</span>
@@ -1564,7 +1627,7 @@ window.DemoViews = (function () {
         <div class="page-header">
           <div>
             <h1 class="page-title">销售漏斗</h1>
-            <p class="page-desc">拖拽卡片或使用底部快捷步进键推进商机阶段，停滞超 48 小时自动亮灯提示。</p>
+            <p class="page-desc">线索 → 现场勘察 → 方案与技术协议 → 商务谈判 → 签约。停滞超 48 小时亮灯；非标交付超过 45 天标红，按规则转售前架构师评审。</p>
           </div>
           <div class="page-actions">
             <span class="badge outline tabular">进行中 ${fmtCny(openSum)} · 已签约 ${fmtCny(wonSum)}</span>
@@ -1602,9 +1665,10 @@ window.DemoViews = (function () {
                               ? `<span class="badge error"><span class="dot"></span>停滞 ${l.staleHours}h</span>`
                               : hasDraft
                                 ? `<span class="ai-draft-pill">${MINI_SVG.sparkle} AI 草稿</span>`
-                                : `<span class="badge outline">${esc(ct?.company || '')}</span>`
+                                : `<span class="badge outline" style="max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;">${esc(ct?.company || '')}</span>`
                           }
                         </div>
+                        ${renderIndustryFacts(l, true)}
                         <div class="lead-card-foot">
                           <div class="entity-cell" style="gap:7px;">
                             ${renderAvatar(ct, 'xs')}

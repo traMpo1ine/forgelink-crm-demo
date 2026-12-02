@@ -743,7 +743,7 @@
           '<header class="archm-head">' +
             '<div class="archm-head-left">' +
               '<div class="archm-logo" aria-hidden="true">' +
-                '<svg width="22" height="22" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f2b84b"/></svg>' +
+                '<svg width="22" height="22" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f08c00"/></svg>' +
               '</div>' +
               '<div>' +
                 '<div class="archm-title-row">' +

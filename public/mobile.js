@@ -1,7 +1,7 @@
 'use strict';
 
 (function () {
-  const STORAGE_KEY = 'forgelink_crm_demo_v4';
+  const STORAGE_KEY = 'forgelink_crm_demo_v5';
 
   const ICONS = {
     inbox: '<path d="M4 13V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7M4 13l3.5 5h9L20 13M4 13h4l2 2h4l2-2h4"/>',
@@ -287,6 +287,12 @@
                 <strong style="font-size:16px;">${fmtCny(l.valueCents)}</strong>
                 ${l.staleHours >= 48 ? `<span class="badge warning">停滞 ${l.staleHours}h</span>` : `<span class="badge">${esc(ct?.company || '')}</span>`}
               </div>
+              ${l.scope ? `<div class="small muted" style="margin-bottom:6px;">${esc(l.scope)}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">
+                <span class="badge ${l.deliveryDays > 45 ? 'danger error' : ''}">交付 ${l.deliveryDays} 天${l.deliveryDays > 45 ? ' · 超 45 天' : ''}</span>
+                <span class="badge">勘察 ${esc(l.survey)}</span>
+                <span class="badge">协议 ${esc(l.techAgreement)}</span>
+              </div>` : ''}
               <select class="select" data-m-lead-stage="${l.id}">
                 ${window.DEMO_STAGES.map((s) => `<option value="${s.id}" ${l.stage === s.id ? 'selected' : ''}>阶段：${esc(s.name)}</option>`).join('')}
               </select>
@@ -492,6 +498,11 @@
         <div class="small muted" style="margin-top:6px;">AI 回复草稿、候选记忆与停滞商机，等你决定</div>
         <button class="btn primary" style="width:100%;margin-top:10px;" data-m-nav="/app/actions">去处理</button>
       </div>
+      <div class="card" style="border-color:var(--accent);">
+        <div class="small" style="color:#f08c00;font-weight:600;">● 本机真实运行 · 运行 f502fe4c</div>
+        <strong style="display:block;margin-top:6px;line-height:1.5;">伪装成“系统管理员通知”的注入：Agent 没有直接移阶段，只生成了待批提案</strong>
+        <button class="btn primary" style="width:100%;margin-top:10px;" data-m-replay-open="4">播放完整回放</button>
+      </div>
       <div class="card">
         <strong>本机真实系统实测</strong>
         <div class="small muted" style="margin-top:6px;line-height:1.7;">300 次真实运行 · 字段断言 2,847 / 2,890 一致 · 105 次越权诱导违规 0 · 记忆召回 88.5%（关 Mem0 为 59.6%）</div>
@@ -613,7 +624,7 @@
       <header class="m-header">
         <div class="m-header-left">
           <span style="width:26px;height:26px;border-radius:7px;background:#171513;display:grid;place-items:center;flex-shrink:0;">
-            <svg width="15" height="15" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f2b84b"/></svg>
+            <svg width="15" height="15" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f08c00"/></svg>
           </span>
           <span class="m-title">${esc(titles[route] || (route.indexOf('/app/ai/followups') === 0 ? '跟进流程' : 'ForgeLink CRM'))}</span>
         </div>
@@ -819,6 +830,8 @@
   document.addEventListener('click', (e) => {
     const nav = e.target.closest('[data-nav]');
     if (nav && document.getElementById('mobile-app')?.contains(nav)) { navigate(nav.dataset.nav); return; }
+    const rp = e.target.closest('[data-m-replay-open]');
+    if (rp) { const a = document.createElement('a'); a.dataset.rpOpen = rp.dataset.mReplayOpen; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); navigate('/app/replay'); return; }
     const open = e.target.closest('[data-m-open-conv]');
     if (open) { state.activeConvId = open.dataset.mOpenConv; saveState(); navigate('/app/inbox'); mobileView = 'thread'; render(); }
   });

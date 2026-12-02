@@ -1,7 +1,7 @@
 'use strict';
 
 (function () {
-  const STORAGE_KEY = 'forgelink_crm_demo_v4';
+  const STORAGE_KEY = 'forgelink_crm_demo_v5';
 
   const ICONS = {
     gauge: '<circle cx="12" cy="13" r="8"/><path d="M12 13l3.5-3.5M8.5 17h7"/>',
@@ -362,7 +362,7 @@
             <div class="sidebar-header">
               <div class="brand" data-nav="/app">
                 <div class="brand-mark">
-                  <svg width="16" height="16" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f2b84b"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f08c00"/></svg>
                 </div>
                 <span class="brand-text">ForgeLink CRM</span>
               </div>
@@ -984,7 +984,7 @@
               company,
               domain: 'company.cn',
               companyMark: company[0],
-              companyColor: '#335cff',
+              companyColor: '#1f5fa6',
               avatarTone: 'tone-blue',
               email: 'contact@company.cn',
               phone: document.getElementById('m-ct-phone').value.trim() || '+86 138-0000-0000',

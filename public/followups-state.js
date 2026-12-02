@@ -111,10 +111,10 @@
       ],
       pipelines: [{ id: PIPE, name: "销售漏斗" }],
       stages: [
-        { id: ST_NEW, pipeline_id: PIPE, name: "新线索", is_won: false, is_lost: false, is_archived: false },
-        { id: ST_CON, pipeline_id: PIPE, name: "需求调研", is_won: false, is_lost: false, is_archived: false },
-        { id: ST_PRO, pipeline_id: PIPE, name: "方案与报价", is_won: false, is_lost: false, is_archived: false },
-        { id: ST_WON, pipeline_id: PIPE, name: "已签约", is_won: true, is_lost: false, is_archived: false },
+        { id: ST_NEW, pipeline_id: PIPE, name: "线索", is_won: false, is_lost: false, is_archived: false },
+        { id: ST_CON, pipeline_id: PIPE, name: "现场勘察", is_won: false, is_lost: false, is_archived: false },
+        { id: ST_PRO, pipeline_id: PIPE, name: "方案与技术协议", is_won: false, is_lost: false, is_archived: false },
+        { id: ST_WON, pipeline_id: PIPE, name: "签约", is_won: true, is_lost: false, is_archived: false },
       ],
       agenda_types: [{ id: AGENDA, name: "演示：现场技术交流" }],
       message_templates: [
