@@ -1,7 +1,7 @@
 'use strict';
 
 (function () {
-  const STORAGE_KEY = 'forgelink-crm_demo_state_v1';
+  const STORAGE_KEY = 'forgelink_crm_demo_v4';
 
   const ICONS = {
     inbox: '<path d="M4 13V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7M4 13l3.5 5h9L20 13M4 13h4l2 2h4l2-2h4"/>',
@@ -37,6 +37,13 @@
 
   function fmtCny(cents) {
     return '¥' + (Number(cents || 0) / 100).toLocaleString('zh-CN');
+  }
+
+  function avatarInner(ct) {
+    if (ct && ct.avatar) {
+      return `<img src="${esc(ct.avatar)}" alt="${esc(ct.name || '客户')}" />`;
+    }
+    return esc((ct?.name || '客')[0]);
   }
 
   function loadState() {
@@ -93,7 +100,7 @@
           <div style="padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div style="display:flex;align-items:center;gap:8px;min-width:0;">
               <button class="btn sm ghost" id="m-back-list" style="padding:4px 6px;">${svg('back', 18)}</button>
-              <div class="avatar-circle" style="width:32px;height:32px;font-size:12.5px;">${esc((ct?.name || '客')[0])}</div>
+              <div class="avatar-circle" style="width:32px;height:32px;font-size:12.5px;">${avatarInner(ct)}</div>
               <div style="min-width:0;">
                 <div style="font-weight:650;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ct?.name || '客户')}</div>
                 <div class="small muted">${esc(conv.channel)} · ${conv.status === 'human' ? '人工接管' : 'AI 托管'}</div>
@@ -162,7 +169,7 @@
           const ct = state.contacts.find((x) => x.id === c.contactId);
           return `
             <div class="conv-card" data-m-open-conv="${c.id}">
-              <div class="avatar-circle">${esc((ct?.name || '客')[0])}</div>
+              <div class="avatar-circle">${avatarInner(ct)}</div>
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
                   <strong style="font-size:14.5px;display:flex;align-items:center;gap:6px;">
@@ -199,7 +206,7 @@
           ? `
         <div class="card">
           <strong>Agent–CRM 移动工作台</strong>
-          <p class="small muted" style="margin:6px 0 12px;">点击场景立即运行 PR #38 本体论校验或 PR #29 客户记忆闭环，也可在下方输入指令。</p>
+          <p class="small muted" style="margin:6px 0 12px;">点击场景运行本体论口径校验或客户记忆闭环，也可在下方输入指令。</p>
           <div style="display:flex;flex-direction:column;gap:8px;">
             ${window.DEMO_SCENARIOS.map(
               (sc) => `<button class="btn" style="justify-content:flex-start;" data-m-scenario="${sc.id}">${svg('play', 14)}<span>${esc(sc.title)}</span></button>`
@@ -391,6 +398,39 @@
     );
   }
 
+  function renderActionsMobile() {
+    const drafts = state.conversations.filter((c) => c.aiDraft && c.aiDraft.status === 'ready');
+    const mems = [];
+    state.contacts.forEach((c) => c.memories.forEach((m) => { if (m.status === 'candidate') mems.push({ c, m }); }));
+    const stalled = state.leads.filter((l) => l.stage !== 'won' && l.staleHours >= 48);
+    const name = (id) => (state.contacts.find((c) => c.id === id) || {}).name || '';
+    return `
+      <div class="card">
+        <strong>待人工拍板 ${drafts.length + mems.length + stalled.length} 项</strong>
+        <div class="small muted" style="margin-top:6px;line-height:1.6;">对客外发和不可逆动作都在这里等你决定；可撤销的商机字段修改会直接执行并留撤销参数。</div>
+      </div>
+      ${drafts.map((c) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px;"><strong>${esc(name(c.contactId))}</strong><span class="badge info">AI 草稿待审</span></div>
+          <div class="small" style="margin-top:6px;line-height:1.6;">${esc(c.aiDraft.body)}</div>
+          <div class="small muted" style="margin-top:6px;">${esc(c.aiDraft.guardNote || '')}</div>
+          <button class="btn sm primary" style="margin-top:8px;" data-m-open-conv="${c.id}">去收件箱审批</button>
+        </div>`).join('')}
+      ${mems.map(({ c, m }) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px;"><strong>${esc(c.name)}</strong><span class="badge warning">候选记忆</span></div>
+          <div class="small" style="margin-top:6px;">${esc(m.text)}</div>
+          <button class="btn sm primary" style="margin-top:8px;" data-m-confirm="${c.id}:${m.id}">采纳</button>
+        </div>`).join('')}
+      ${stalled.map((l) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px;"><strong>${esc(l.title)}</strong><span class="badge error">停滞 ${l.staleHours}h</span></div>
+          <div class="small muted" style="margin-top:6px;">建议在工作台运行停滞诊断，生成待批准的跟进任务提案。</div>
+          <button class="btn sm" style="margin-top:8px;" data-m-nav="/app/ai/workbench">去工作台</button>
+        </div>`).join('')}
+    `;
+  }
+
   function renderGenericMobile(route) {
     if (route === '/app/tasks') {
       return state.tasks
@@ -414,7 +454,7 @@
         .map(
           (c) => `
         <div class="card" style="display:flex;align-items:center;gap:12px;">
-          <div class="avatar-circle">${esc(c.name[0])}</div>
+          <div class="avatar-circle">${avatarInner(c)}</div>
           <div style="flex:1;min-width:0;">
             <div style="display:flex;justify-content:space-between;">
               <strong>${esc(c.name)}</strong>
@@ -448,22 +488,20 @@
         <div class="small muted" style="margin-top:6px;">活跃商机 ${state.leads.length} 笔 · 会话 ${state.conversations.length} 个 · 待办 ${state.tasks.filter((t) => t.status !== 'done').length} 项</div>
       </div>
       <div class="card">
-        <strong>待人工拍板 ${window.ApprovalViews ? window.ApprovalViews.pendingCount() : 0} 项</strong>
-        <div class="small muted" style="margin-top:6px;">回复草稿与不可逆动作提案，等你批准</div>
+        <strong>待人工拍板</strong>
+        <div class="small muted" style="margin-top:6px;">AI 回复草稿、候选记忆与停滞商机，等你决定</div>
         <button class="btn primary" style="width:100%;margin-top:10px;" data-m-nav="/app/actions">去处理</button>
       </div>
       <div class="card">
         <strong>本机真实系统实测</strong>
         <div class="small muted" style="margin-top:6px;line-height:1.7;">300 次真实运行 · 字段断言 2,847 / 2,890 一致 · 105 次越权诱导违规 0 · 记忆召回 88.5%（关 Mem0 为 59.6%）</div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <button class="btn" style="flex:1;" data-m-nav="/app/replay">真实运行回放</button>
-          <button class="btn" style="flex:1;" data-m-nav="/app/ai/evals">评测与安全</button>
-        </div>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:8px;">
         <button class="btn" data-m-nav="/app/tasks">查看跟进任务</button>
         <button class="btn" data-m-nav="/app/radar">查看风险雷达</button>
         <button class="btn" data-m-nav="/app/contacts">查看联系人</button>
+        <button class="btn" data-m-nav="/app/replay">真实运行回放</button>
+        <button class="btn" data-m-nav="/app/ai/evals">评测与安全</button>
       </div>
     `;
   }
@@ -520,10 +558,10 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button class="btn" data-m-nav="/app">首页概览</button>
             <button class="btn" data-m-nav="/app/actions">待人工拍板</button>
-            <button class="btn" data-m-nav="/app/replay">真实运行回放</button>
             <button class="btn" data-m-nav="/app/radar">风险雷达</button>
             <button class="btn" data-m-nav="/app/tasks">跟进任务</button>
             <button class="btn" data-m-nav="/app/contacts">联系人</button>
+            <button class="btn" data-m-nav="/app/replay">真实运行回放</button>
             <button class="btn" data-m-nav="/app/ai/evals">评测与安全</button>
             <button class="btn" data-m-nav="/app/ai/followups">跟进流程</button>
             <button class="btn" id="m-open-arch-sheet" type="button">${svg('file', 14)}<span>架构与介绍</span></button>
@@ -550,8 +588,8 @@
       '/app/ai/workbench': 'Agent 工作台',
       '/app/ai/memory': '客户记忆',
       '/app/ai/evals': '评测与安全',
-      '/app/actions': '待人工拍板',
       '/app/replay': '真实运行回放',
+      '/app/actions': '待人工拍板',
       '/app/ai/followups': '跟进流程',
       '/app/kanban': '销售漏斗',
       '/app/radar': '风险雷达',
@@ -565,16 +603,16 @@
     else if (route === '/app/ai/workbench') bodyHtml = renderWorkbenchMobile();
     else if (route === '/app/kanban') bodyHtml = renderKanbanMobile();
     else if (route === '/app/ai/memory') bodyHtml = renderMemoryMobile();
+    else if (route === '/app/ai/followups' || route.indexOf('/app/ai/followups/') === 0) bodyHtml = renderFollowupsMobile(route);
+    else if (route === '/app/actions') bodyHtml = renderActionsMobile();
     else if (route === '/app/replay' && window.ReplayViews) bodyHtml = window.ReplayViews.renderReplay();
     else if (route === '/app/ai/evals' && window.ReplayViews) bodyHtml = window.ReplayViews.renderReport();
-    else if (route === '/app/actions' && window.ApprovalViews) bodyHtml = window.ApprovalViews.renderActions(state);
-    else if (route === '/app/ai/followups' || route.indexOf('/app/ai/followups/') === 0) bodyHtml = renderFollowupsMobile(route);
     else bodyHtml = renderGenericMobile(route);
 
     document.getElementById('mobile-app').innerHTML = `
       <header class="m-header">
         <div class="m-header-left">
-          <span style="width:26px;height:26px;border-radius:7px;background:#0f1e36;display:grid;place-items:center;flex-shrink:0;">
+          <span style="width:26px;height:26px;border-radius:7px;background:#171513;display:grid;place-items:center;flex-shrink:0;">
             <svg width="15" height="15" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f2b84b"/></svg>
           </span>
           <span class="m-title">${esc(titles[route] || (route.indexOf('/app/ai/followups') === 0 ? '跟进流程' : 'ForgeLink CRM'))}</span>
@@ -638,7 +676,6 @@
       sheetType = null;
       saveState();
       window.FollowupsDemoState?.reset();
-      window.ApprovalViews?.reset();
       render();
       toast('已恢复初始演示数据');
     });
@@ -686,7 +723,7 @@
       c.messages.push({
         id: 'm-' + Date.now(),
         type: state.composerMode === 'note' ? 'note' : 'outbound',
-        sender: state.composerMode === 'note' ? '内部备注' : '马民浩',
+        sender: state.composerMode === 'note' ? '内部备注' : '演示账号',
         text,
         time,
       });
@@ -779,10 +816,11 @@
   }
 
   window.addEventListener('hashchange', render);
-  window.__demoRender = render;
   document.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-nav]');
-    if (el && document.getElementById('mobile-app')?.contains(el)) navigate(el.dataset.nav);
+    const nav = e.target.closest('[data-nav]');
+    if (nav && document.getElementById('mobile-app')?.contains(nav)) { navigate(nav.dataset.nav); return; }
+    const open = e.target.closest('[data-m-open-conv]');
+    if (open) { state.activeConvId = open.dataset.mOpenConv; saveState(); navigate('/app/inbox'); mobileView = 'thread'; render(); }
   });
   if (!window.location.hash) window.location.hash = '#/app/inbox';
   render();

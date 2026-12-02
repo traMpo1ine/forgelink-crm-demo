@@ -9,9 +9,9 @@
   --text: #18181b;
   --text-muted: #71717a;
   --border: #e4e4e7;
-  --accent: #1e4fa3;
+  --accent: #18181b;
   --accent-fg: #ffffff;
-  --brand-warm: #4f86d6;
+  --brand-warm: #d79376;
 
   --success-bg: rgba(34, 139, 84, 0.10);
   --success-fg: #1e6f43;
@@ -31,8 +31,8 @@
   --text: #f4f4f5;
   --text-muted: #a1a1aa;
   --border: #27272a;
-  --accent: #8bb4ff;
-  --accent-fg: #0b1528;
+  --accent: #f4f4f5;
+  --accent-fg: #111113;
 
   --success-bg: rgba(34, 139, 84, 0.22);
   --success-fg: #86efac;
@@ -274,6 +274,14 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   font-size: 14px;
   flex-shrink: 0;
   color: var(--text);
+  overflow: hidden;
+}
+.avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
 }
 .thread-wrap {
   flex: 1;
@@ -400,7 +408,7 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   width: 40px;
   height: 40px;
   border-radius: 11px;
-  background: #0f1e36;
+  background: #171513;
   display: grid;
   place-items: center;
   margin-bottom: 16px;
@@ -423,7 +431,6 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   margin-top: 18px;
 }
 .welcome-actions .btn { justify-content: center; width: 100%; }
-
 /* ---------- 与桌面共用的页面：真实运行回放 / 评测与安全 / 待人工拍板 ---------- */
 .page-header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
 .page-title { font-size: 18px; margin: 0; }
@@ -458,11 +465,3 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
 .rp-dim { display: grid; grid-template-columns: 1fr auto; gap: 4px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
 .rp-bar { height: 8px; border-radius: 999px; background: var(--elevated); overflow: hidden; margin-top: 4px; }
 .rp-bar > div { height: 100%; }
-.ap-group-head { display: flex; flex-direction: column; gap: 2px; margin: 12px 0 6px; }
-.ap-group-head h3 { margin: 0; font-size: 14px; }
-.ap-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--surface); margin-bottom: 8px; }
-.ap-item.done { opacity: .72; }
-.ap-head { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.ap-title { font-weight: 600; margin-top: 6px; font-size: 13px; }
-.ap-body { margin-top: 6px; font-size: 12px; line-height: 1.6; padding: 8px; border-radius: 8px; background: var(--elevated); white-space: pre-wrap; overflow-wrap: anywhere; }
-.ap-actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
