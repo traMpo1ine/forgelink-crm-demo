@@ -122,6 +122,19 @@
                   </div>`;
               })
               .join('')}
+            ${conv.aiDraft && conv.aiDraft.status === 'ready' ? `
+              <div class="card" style="border-color:var(--accent);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong class="small">AI 回复草稿 · 待你批准</strong>
+                  <span class="badge">${esc(conv.channel)}</span>
+                </div>
+                <div class="small" style="margin-top:6px;line-height:1.6;">${esc(conv.aiDraft.body)}</div>
+                <div class="small muted" style="margin-top:6px;">${esc(conv.aiDraft.guardNote || conv.aiDraft.source || '')}</div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                  <button class="btn sm primary" data-m-approve-draft="${conv.id}">批准发送</button>
+                  <button class="btn sm" data-m-discard-draft="${conv.id}">忽略</button>
+                </div>
+              </div>` : ''}
           </div>
 
           <div class="composer">
@@ -832,6 +845,26 @@
     if (nav && document.getElementById('mobile-app')?.contains(nav)) { navigate(nav.dataset.nav); return; }
     const rp = e.target.closest('[data-m-replay-open]');
     if (rp) { const a = document.createElement('a'); a.dataset.rpOpen = rp.dataset.mReplayOpen; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); navigate('/app/replay'); return; }
+    const ap = e.target.closest('[data-m-approve-draft]');
+    const dc = e.target.closest('[data-m-discard-draft]');
+    if (ap || dc) {
+      const conv = state.conversations.find((c) => c.id === (ap ? ap.dataset.mApproveDraft : dc.dataset.mDiscardDraft));
+      if (conv && conv.aiDraft) {
+        if (ap) {
+          const now = new Date();
+          const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+          conv.messages.push({ id: 'msg-ai-' + Date.now(), type: 'outbound', sender: '马民浩（审批 AI 草稿发送）', text: conv.aiDraft.body, time });
+          conv.preview = conv.aiDraft.body; conv.time = time; conv.unread = 0;
+          conv.aiDraft.status = 'sent';
+          toast('已批准并发送（演示模式，无真实外发）');
+        } else {
+          conv.aiDraft.status = 'discarded';
+          toast('已忽略这条草稿');
+        }
+        saveState(); render();
+      }
+      return;
+    }
     const open = e.target.closest('[data-m-open-conv]');
     if (open) { state.activeConvId = open.dataset.mOpenConv; saveState(); navigate('/app/inbox'); mobileView = 'thread'; render(); }
   });
