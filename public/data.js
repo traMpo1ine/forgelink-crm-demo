@@ -15,7 +15,7 @@ window.DEMO_NAV_GROUPS = [
   },
   {
     id: 'real',
-    label: '真实运行（本机实测）',
+    label: '真实运行',
     items: [
       { path: '/app/replay', label: '真实运行回放', icon: 'flow', badge: '6', badgeTone: 'accent' },
       { path: '/app/ai/evals', label: '评测与安全', icon: 'scales' },
