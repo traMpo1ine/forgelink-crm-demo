@@ -31,7 +31,7 @@
     'arch-gate': {
       badge: '副作用安全闸门',
       title: '工具效果分级：只读直行 / 可逆写快照 / 外部动作必审',
-      body: '把模型“建议做什么”和系统“实际做了什么”彻底分开：仅 6 个能精确撤销的字段（标题、描述、联系人、金额、币种、预计成交日）允许带版本快照的可逆自动写，其余写操作与对客沟通一律生成待审提案，经人确认后执行。<br><strong>◆ 我的改造：</strong>写失败后回读校验，CRM 明确拒绝记为“未执行”，不再误报待对账；提示 Agent “调用工具就是发起审批”，避免它自行放弃。',
+      body: '把模型“建议做什么”和系统“实际做了什么”彻底分开：仅 6 个能精确撤销的字段（标题、描述、联系人、金额、币种、预计成交日）允许带版本快照的可逆自动写，其余写操作与对客沟通一律生成待审提案，经人确认后执行。',
     },
     'arch-sql': {
       badge: '唯一事实源',
@@ -41,7 +41,7 @@
     'arch-mem0': {
       badge: '客户画像记忆',
       title: 'Mem0 + Outbox 确认式客户记忆',
-      body: '沉淀客户价格敏感度、采购偏好与沟通禁忌：模型只能提出带客户原话的候选，人工确认后在同事务写入本地事实与同步待办；Mem0 只按编号做语义排序，夜间异步清洗去重；删除即刻在本地停读，杜绝过期偏好误导跟进。<br><strong>◆ 我的改造：</strong>本地部署 Mem0 并接入中文向量服务（bge-small-zh），做召回评测：开 Mem0 88.5%，关闭 59.6%。',
+      body: '沉淀客户价格敏感度、采购偏好与沟通禁忌：模型只能提出带客户原话的候选，人工确认后在同事务写入本地事实与同步待办；Mem0 只按编号做语义排序，夜间异步清洗去重；删除即刻在本地停读，杜绝过期偏好误导跟进。',
     },
     'arch-wiki': {
       badge: '分级知识库 · 本演示未启用',
@@ -51,7 +51,7 @@
     'arch-eval': {
       badge: '可观测与回归',
       title: '执行时间线 + 三层评测门禁',
-      body: '每步执行写成带序号、写入时脱敏的事件，可完整回放；结合“代码确定性断言 → LLM-as-a-Judge（经人工标注校准）→ 人工抽检”沉淀 Golden Case 回归集；权限与外发红线由确定性门禁锁定，Judge 只能从严。Langfuse 为可选接入的追踪后端。<br><strong>◆ 我的改造：</strong>100 条任务 × 3 轮共 300 次真实运行；Judge 保留 4 项分数、引用原文不再截断；30 条样本校准，一致率 63%。',
+      body: '每步执行写成带序号、写入时脱敏的事件，可完整回放；结合“代码确定性断言 → LLM-as-a-Judge（经人工标注校准）→ 人工抽检”沉淀 Golden Case 回归集；权限与外发红线由确定性门禁锁定，Judge 只能从严。Langfuse 为可选接入的追踪后端。',
     },
     // State machine nodes
     'fsm-queued': {
@@ -96,8 +96,6 @@
     },
   };
 
-  var MINE_NODES = { 'arch-gate': 1, 'arch-mem0': 1, 'arch-eval': 1 };
-
   var HIGHLIGHTS = [
     {
       tag: '数据隔离与语义门禁',
@@ -108,7 +106,6 @@
     },
     {
       tag: '三源数据权威分层',
-      mine: 'Mem0 本地部署 + 中文向量服务 + 召回评测',
       title: 'SQL 事实源 / Mem0 客户画像 / 知识库解耦',
       pain: '把实时订单、动态客户偏好与静态产品政策混进同一检索池，常导致旧订单覆盖新状态或引用过时报价。',
       design: '数据库管交易真源；Mem0 沉淀经确认的客户画像（增量写入 + 夜间清洗 + 删除即刻失效）；知识库存放产品与政策资料（可选接入 WeKnora，本演示未启用），引用按片段 ID 追溯原文。',
@@ -116,7 +113,6 @@
     },
     {
       tag: '受控长任务与安全边界',
-      mine: '写失败回读、明确拒绝记为“未执行”；运行时适配：记忆注入时保留工具清单、补全模型计价',
       title: '显式状态机 + 分级动作提案与防重入审批',
       pain: '长链路商机分析易因断网/重启丢进度；直接让模型对客或改库可能造成越权承诺与重复执行。',
       design: '任务落库入队由 Worker 凭租约推进，副作用分为只读、6 字段带快照可逆写、必审外部动作；批准用事务锁防重入，写回不确定宁可停在 partial 也不重放。',
@@ -124,7 +120,6 @@
     },
     {
       tag: '可观测与回归门禁',
-      mine: '300 次真实运行、Judge 修复与 30 条校准',
       title: '执行时间线回放 + 三层评测回归闭环',
       pain: '模型与上下文调优靠体感，假引用、订单自相矛盾等 Bad Case 难以稳定复现与回归验证。',
       design: '用带序号的执行事件回放每次运行与并行核验冲突，构建「代码确定性断言 → LLM-as-a-Judge → 人工抽检」三层门禁并沉淀 Golden Case；Judge 结论只能从严，安全边界由断言锁定。',
@@ -165,8 +160,6 @@
       '  --am-info-soft: rgba(80, 110, 138, 0.12);',
       '  --am-ok: #35633b;',
       '  --am-ok-soft: rgba(94, 139, 98, 0.13);',
-      '  --am-mine: #c2410c;',
-      '  --am-mine-soft: #fff1e6;',
       '  --am-warn: #8c5514;',
       '  --am-warn-soft: rgba(156, 99, 33, 0.13);',
       '  --am-err: #9c3423;',
@@ -193,8 +186,6 @@
       '  --am-info-soft: rgba(80, 110, 138, 0.24);',
       '  --am-ok: #93c497;',
       '  --am-ok-soft: rgba(94, 139, 98, 0.22);',
-      '  --am-mine: #f5a524;',
-      '  --am-mine-soft: rgba(245, 165, 36, 0.16);',
       '  --am-warn: #e5ad68;',
       '  --am-warn-soft: rgba(156, 99, 33, 0.24);',
       '  --am-err: #f09584;',
@@ -270,14 +261,6 @@
       '.archm-pill:hover { color: var(--am-text); border-color: var(--am-border-strong); }',
       '.archm-pill.active { background: var(--am-brand-soft); color: var(--am-brand); border-color: var(--am-brand-ring); }',
       '.archm-hint { font-size: 11.5px; color: var(--am-muted); }',
-      '.archm-legend { font-size: 11.5px; font-weight: 600; color: var(--am-muted); white-space: nowrap; }',
-      '.archm-legend-mark { color: var(--am-mine); }',
-      '.archm-mine-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; color: var(--am-mine); background: var(--am-mine-soft); }',
-      '.archm-up-tag { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; color: var(--am-muted); background: var(--am-elev); }',
-      '.archm-kv-mine { color: var(--am-text); }',
-      '.archm-kv-mine strong { color: var(--am-mine) !important; }',
-      '.archm-callout-body strong { color: var(--am-mine); }',
-      '.archm-disabled .node-box { opacity: 0.85; }',
       '.archm-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 22px 18px; background: var(--am-canvas); }',
       '.archm-svg-stage {',
       '  background: var(--am-bg); border: 1px solid var(--am-border); border-radius: 14px;',
@@ -397,9 +380,6 @@
         /* Plane 2: Controlled Agent Harness */
         '<rect x="14" y="130" width="852" height="132" rx="13" fill="var(--am-brand-soft)" stroke="var(--am-brand-ring)" stroke-width="1.3"/>' +
         '<text x="28" y="150" font-size="11" font-weight="700" fill="var(--am-brand)" letter-spacing="0.04em">02 · 受控 AGENT HARNESS 与编排核心  CONTROLLED EXECUTION PLANE</text>' +
-        '<g class="archm-mine"><title>我的改造：接入国产模型后，修复记忆注入时工具清单丢失（模型收不到工具）；补全模型计价，避免成本预算“失败即关闭”提前终止运行</title>' +
-          '<rect x="540" y="137" width="138" height="17" rx="8" fill="var(--am-mine-soft)" stroke="var(--am-mine)" stroke-width="0.9"/>' +
-          '<text x="609" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="var(--am-mine)">◆ 我的改造：运行时适配</text></g>' +
 
         '<g class="archm-node is-selected" data-node="arch-ontology">' +
           '<rect class="node-box" x="28" y="162" width="182" height="86" rx="10" fill="var(--am-node-fill)" stroke="var(--am-brand)" stroke-width="1.6"/>' +
@@ -441,8 +421,6 @@
           '<text x="672" y="206" font-size="12.5" font-weight="700" fill="var(--am-text)">动作分级审批闸门</text>' +
           '<text x="672" y="223" font-size="10.8" fill="var(--am-muted)">6 个可撤销字段带快照写</text>' +
           '<text x="672" y="238" font-size="10.8" fill="var(--am-muted)">对客与高敏写强走提案人审</text>' +
-          '<g class="archm-mine"><rect x="780" y="154" width="66" height="16" rx="8" fill="var(--am-mine-soft)" stroke="var(--am-mine)" stroke-width="0.9"/>' +
-          '<text x="813" y="165" text-anchor="middle" font-size="10" font-weight="700" fill="var(--am-mine)">◆ 我的改造</text></g>' +
         '</g>' +
 
         /* Trust Boundary + clean connectors terminating at Plane 3 top edge */
@@ -468,17 +446,15 @@
           '<text x="324" y="345" font-size="12.5" font-weight="700" fill="var(--am-text)">Mem0 + Outbox（客户画像记忆）</text>' +
           '<text x="324" y="363" font-size="10.8" fill="var(--am-muted)">偏好 · 价格敏感度 · 沟通禁忌 · 夜间清洗</text>' +
           '<text x="324" y="377" font-size="10.2" font-weight="600" fill="var(--am-info)">人工确认落库 · 删除即刻停读</text>' +
-          '<g class="archm-mine"><rect x="496" y="317" width="66" height="16" rx="8" fill="var(--am-mine-soft)" stroke="var(--am-mine)" stroke-width="0.9"/>' +
-          '<text x="529" y="328" text-anchor="middle" font-size="10" font-weight="700" fill="var(--am-mine)">◆ 我的改造</text></g>' +
         '</g>' +
 
-        '<g class="archm-node archm-disabled" data-node="arch-wiki">' +
+        '<g class="archm-node" data-node="arch-wiki">' +
           '<rect class="node-box" x="592" y="325" width="260" height="60" rx="10" fill="var(--am-elev)" stroke="var(--am-border-strong)" stroke-width="1.2" stroke-dasharray="5 4"/>' +
           '<text x="606" y="345" font-size="12.5" font-weight="700" fill="var(--am-muted)">产品知识库（可选 WeKnora）</text>' +
-          '<rect x="776" y="366" width="68" height="16" rx="8" fill="var(--am-bg)" stroke="var(--am-border-strong)" stroke-width="0.9"/>' +
-          '<text x="810" y="377.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--am-muted)">本演示未启用</text>' +
           '<text x="606" y="363" font-size="10.8" fill="var(--am-muted)">产品手册 · 报价政策 · 按角色白名单授权</text>' +
           '<text x="606" y="377" font-size="10.2" font-weight="600" fill="var(--am-muted)">片段 ID 引用 · 撤回依据拦截</text>' +
+          '<rect x="776" y="366" width="68" height="16" rx="8" fill="var(--am-bg)" stroke="var(--am-border-strong)" stroke-width="0.9"/>' +
+          '<text x="810" y="377.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--am-muted)">本演示未启用</text>' +
         '</g>' +
 
         /* Connector P3 -> P4 */
@@ -499,8 +475,6 @@
           '<line x1="614" y1="459" x2="638" y2="459" stroke="var(--am-ok)" stroke-width="1.4" marker-end="url(#crm-arr-ok)"/>' +
           '<rect x="642" y="447" width="208" height="24" rx="6" fill="var(--am-ok-soft)"/>' +
           '<text x="746" y="463" text-anchor="middle" font-size="11" font-weight="700" fill="var(--am-ok)">Golden Case 回归 · 安全边界锁定</text>' +
-          '<g class="archm-mine"><rect x="782" y="411" width="66" height="16" rx="8" fill="var(--am-mine-soft)" stroke="var(--am-mine)" stroke-width="0.9"/>' +
-          '<text x="815" y="422" text-anchor="middle" font-size="10" font-weight="700" fill="var(--am-mine)">◆ 我的改造</text></g>' +
         '</g>' +
       '</svg>'
     );
@@ -672,7 +646,6 @@
               '<h3>' + h.title + '</h3>' +
               '<p class="archm-kv"><strong>痛点：</strong>' + h.pain + '</p>' +
               '<p class="archm-kv"><strong>设计：</strong>' + h.design + '</p>' +
-              (h.mine ? '<p class="archm-kv archm-kv-mine"><strong>◆ 我的改造：</strong>' + h.mine + '</p>' : '') +
             '</article>'
           );
         }).join('') +
@@ -725,7 +698,6 @@
           '<div class="archm-callout-head">' +
             '<span class="archm-callout-badge">' + info.badge + '</span>' +
             '<span class="archm-callout-title">' + info.title + '</span>' +
-            (MINE_NODES[nodeId] ? '<span class="archm-mine-tag">◆ 含我的改造</span>' : '<span class="archm-up-tag">上游开源能力</span>') +
           '</div>' +
           '<p class="archm-callout-body">' + info.body + '</p>' +
         '</div>'
@@ -792,7 +764,6 @@
               '<button class="archm-tab ' + (activeTab === 'fsm' ? 'active' : '') + '" data-tab="fsm" role="tab" type="button"><span class="archm-tab-num">02</span> 核心状态机</button>' +
               '<button class="archm-tab ' + (activeTab === 'highlights' ? 'active' : '') + '" data-tab="highlights" role="tab" type="button"><span class="archm-tab-num">03</span> 核心架构亮点</button>' +
             '</div>' +
-            '<span class="archm-legend"><span class="archm-legend-mark">◆</span> 我的改造　其余为上游开源能力</span>' +
             toolbarRight +
           '</div>' +
 
