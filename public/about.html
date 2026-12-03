@@ -6,7 +6,7 @@
   <meta name="description" content="ForgeLink CRM 项目介绍：面向工业制造 ToB 大客户销售，用可信数据约束受控 Agent，并以分层评测保证分析与跟进质量。" />
   <title>项目介绍 · ForgeLink CRM</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 216 216'%3E%3Crect width='216' height='216' rx='38' fill='%230f1e36'/%3E%3Cg fill='%238bb4ff'%3E%3Crect x='44' y='40' width='120' height='30' rx='7'/%3E%3Crect x='44' y='40' width='30' height='136' rx='7'/%3E%3Crect x='44' y='93' width='84' height='30' rx='7'/%3E%3C/g%3E%3Ccircle cx='152' cy='152' r='24' fill='%23f08c00'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="about.css?v=20261203b" />
+  <link rel="stylesheet" href="about.css?v=20261203d" />
 </head>
 <body>
   <header class="nav">
@@ -71,8 +71,8 @@
           <p>商机深度分析往往跨多轮、耗时长。系统用显式状态机把每回合拆成意图识别、工具校验、结果观测和副作用提议，任务队列负责续跑。模型回合结束只是中间步骤，满足业务验收条件后才会进入终态。</p>
         </article>
         <article class="card">
-          <h3>只读专家交叉核验与冲突治理</h3>
-          <p>商机复核时，主 Agent 并行派出客户事实分析员、商机诊断员、业务政策顾问三个只读专家，只有主 Agent 能写。专家证据冲突或数据过期时，由主 Agent 按冲突治理规则停写、标记未决并向人提问，不自行裁决，避免幻觉继续扩散。上层另有 CRM 情报员、销售运营、客户沟通三个业务 Agent，由主管 Agent 编排。</p>
+          <h3>交叉事实核验</h3>
+          <p>由客户事实分析员、商机诊断员、业务政策顾问三个只读专家并行分析，再交叉比对证据版本与字段事实。一旦发现报价与现行策略冲突、或证据不足，就挂起自动推导，生成差异报告交由人工裁决，避免幻觉继续扩散。</p>
         </article>
         <article class="card">
           <h3>评测与持续改进</h3>
@@ -133,7 +133,7 @@
     <footer>ForgeLink CRM · 马民浩 个人项目 · 项目介绍与静态交互演示（虚构数据）</footer>
   </main>
 
-  <script src="welcome.js?v=20261203b"></script>
+  <script src="welcome.js?v=20261203d"></script>
   <script>
     (function () {
       var KEY = "forgelink-crm_intro_seen_v1";

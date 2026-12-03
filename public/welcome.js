@@ -24,9 +24,9 @@
       body: '长耗时商机分析先落库生成 Run 再入队，由后台 Worker 凭租约领取执行，解耦 HTTP 请求生命周期，避免页面超时悬挂或并发 Worker 重复领取同一任务。',
     },
     'arch-runtime': {
-      badge: '只读专家 · 冲突治理',
-      title: '只读专家交叉核验与冲突治理',
-      body: '商机复核时，主 Agent 并行派出三个只读专家：客户事实分析员、商机诊断员、业务政策顾问（最多 3 个并行，只有主 Agent 能写）。专家证据冲突或数据过期时，由主 Agent 按冲突治理规则停写、标记未决并向人提问，不自行裁决。上层另有 CRM 情报员、销售运营、客户沟通三个业务 Agent，由主管 Agent 编排。<br><strong>◆ 我的改造：</strong>接入国产模型后，修复记忆注入时工具清单丢失（模型收不到工具）；补全模型计价，避免成本预算“失败即关闭”提前终止运行。',
+      badge: '推理与交叉核验',
+      title: 'Pi 执行内核 + 并行只读专家交叉核验',
+      body: '由客户事实分析员、商机诊断员、业务政策顾问三个只读专家并行分析，再交叉比对证据版本与数据库字段。发现报价冲突或依据不足时主动挂起，把差异交由人工裁决。',
     },
     'arch-gate': {
       badge: '副作用安全闸门',
@@ -62,7 +62,7 @@
     'fsm-running': {
       badge: 'STATE · RUNNING',
       title: 'Running（租约执行与交叉核验）',
-      body: 'Worker 凭租约与旧状态条件领取任务，装配组织记忆、知识库与只读子专家（客户事实 / 商机诊断 / 业务政策）进行多轮分析，每步映射为可回放产品事件。',
+      body: 'Worker 凭租约与旧状态条件领取任务，装配组织记忆、知识库与只读子专家进行多轮分析，每步映射为可回放产品事件。',
     },
     'fsm-autowrite': {
       badge: 'STATE · REVERSIBLE',
@@ -96,7 +96,7 @@
     },
   };
 
-  var MINE_NODES = { 'arch-runtime': 1, 'arch-gate': 1, 'arch-mem0': 1, 'arch-eval': 1 };
+  var MINE_NODES = { 'arch-gate': 1, 'arch-mem0': 1, 'arch-eval': 1 };
 
   var HIGHLIGHTS = [
     {
@@ -116,7 +116,7 @@
     },
     {
       tag: '受控长任务与安全边界',
-      mine: '写失败回读、明确拒绝记为“未执行”',
+      mine: '写失败回读、明确拒绝记为“未执行”；运行时适配：记忆注入时保留工具清单、补全模型计价',
       title: '显式状态机 + 分级动作提案与防重入审批',
       pain: '长链路商机分析易因断网/重启丢进度；直接让模型对客或改库可能造成越权承诺与重复执行。',
       design: '任务落库入队由 Worker 凭租约推进，副作用分为只读、6 字段带快照可逆写、必审外部动作；批准用事务锁防重入，写回不确定宁可停在 partial 也不重放。',
@@ -397,6 +397,9 @@
         /* Plane 2: Controlled Agent Harness */
         '<rect x="14" y="130" width="852" height="132" rx="13" fill="var(--am-brand-soft)" stroke="var(--am-brand-ring)" stroke-width="1.3"/>' +
         '<text x="28" y="150" font-size="11" font-weight="700" fill="var(--am-brand)" letter-spacing="0.04em">02 · 受控 AGENT HARNESS 与编排核心  CONTROLLED EXECUTION PLANE</text>' +
+        '<g class="archm-mine"><title>我的改造：接入国产模型后，修复记忆注入时工具清单丢失（模型收不到工具）；补全模型计价，避免成本预算“失败即关闭”提前终止运行</title>' +
+          '<rect x="540" y="137" width="138" height="17" rx="8" fill="var(--am-mine-soft)" stroke="var(--am-mine)" stroke-width="0.9"/>' +
+          '<text x="609" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="var(--am-mine)">◆ 我的改造：运行时适配</text></g>' +
 
         '<g class="archm-node is-selected" data-node="arch-ontology">' +
           '<rect class="node-box" x="28" y="162" width="182" height="86" rx="10" fill="var(--am-node-fill)" stroke="var(--am-brand)" stroke-width="1.6"/>' +
@@ -424,11 +427,9 @@
           '<rect class="node-box" x="448" y="162" width="188" height="86" rx="10" fill="var(--am-node-fill)" stroke="var(--am-border-strong)" stroke-width="1.2"/>' +
           '<rect x="458" y="172" width="104" height="17" rx="5" fill="var(--am-info-soft)"/>' +
           '<text x="465" y="184" font-size="10" font-weight="700" fill="var(--am-info)">Pi + Specialists</text>' +
-          '<text x="458" y="206" font-size="12.5" font-weight="700" fill="var(--am-text)">只读专家交叉核验</text>' +
-          '<text x="458" y="223" font-size="10.8" fill="var(--am-muted)">事实 / 商机 / 政策三只读专家</text>' +
-          '<text x="458" y="238" font-size="10.8" fill="var(--am-muted)">冲突即停写 · 标未决 · 问人</text>' +
-          '<g class="archm-mine"><rect x="564" y="154" width="66" height="16" rx="8" fill="var(--am-mine-soft)" stroke="var(--am-mine)" stroke-width="0.9"/>' +
-          '<text x="597" y="165" text-anchor="middle" font-size="10" font-weight="700" fill="var(--am-mine)">◆ 我的改造</text></g>' +
+          '<text x="458" y="206" font-size="12.5" font-weight="700" fill="var(--am-text)">并行只读交叉核验</text>' +
+          '<text x="458" y="223" font-size="10.8" fill="var(--am-muted)">事实 / 商机 / 政策三专家比对</text>' +
+          '<text x="458" y="238" font-size="10.8" fill="var(--am-muted)">发现证据冲突即挂起裁决</text>' +
         '</g>' +
 
         '<line x1="636" y1="205" x2="659" y2="205" stroke="var(--am-brand)" stroke-width="1.5" marker-end="url(#crm-arr-brand)"/>' +
