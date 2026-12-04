@@ -1,5 +1,4 @@
 'use strict';
-// 由 work/bin/export-replay.js 从本机 CRM 数据库导出（只读）。演示数据，deepseek-flash。
 window.REPLAY_RUNS = [
  {
   "id8": "d28e37f7",

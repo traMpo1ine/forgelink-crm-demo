@@ -729,7 +729,7 @@
           '</div>'
         : activeTab === 'arch'
           ? '<span class="archm-hint">点击图中任意架构模块，查看设计边界说明</span>'
-          : '<span class="archm-hint">痛点 → 架构设计 → 工程保障（简历亮点同步）</span>';
+          : '<span class="archm-hint">痛点 → 架构设计 → 工程保障</span>';
 
       var bodyHtml = '';
       if (activeTab === 'arch') {

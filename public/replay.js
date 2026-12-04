@@ -44,7 +44,7 @@
   };
   const ERROR_CODE = {
     missing_material: 'Agent 主动声明“有材料没找到”，属于诚实的部分完成，不是出错。',
-    budget_cost_unknown: '这次运行发生在补 DeepSeek 计价之前：成本算不出来，预算守卫按“失败即关闭”提前结束。这正是简历第 1 条修掉的第二个根因。',
+    budget_cost_unknown: '这次运行发生在补 DeepSeek 计价之前：成本算不出来，预算守卫按“失败即关闭”提前结束；补上 DeepSeek 计价后，这个问题已修复。',
   };
   const PROPOSAL = {
     undone: ['已执行 → 已撤销', 'success', '可撤销写直接执行，写前记下的旧值就是撤销参数；之后通过撤销接口恢复原值。'],
