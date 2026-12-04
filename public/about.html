@@ -6,7 +6,7 @@
   <meta name="description" content="ForgeLink CRM 项目介绍：面向工业制造 ToB 大客户销售，用可信数据约束受控 Agent，并以分层评测保证分析与跟进质量。" />
   <title>项目介绍 · ForgeLink CRM</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 216 216'%3E%3Crect width='216' height='216' rx='38' fill='%230f1e36'/%3E%3Cg fill='%238bb4ff'%3E%3Crect x='44' y='40' width='120' height='30' rx='7'/%3E%3Crect x='44' y='40' width='30' height='136' rx='7'/%3E%3Crect x='44' y='93' width='84' height='30' rx='7'/%3E%3C/g%3E%3Ccircle cx='152' cy='152' r='24' fill='%23f08c00'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="about.css?v=20261204b" />
+  <link rel="stylesheet" href="about.css?v=20261204c" />
 </head>
 <body>
   <header class="nav">
@@ -64,11 +64,11 @@
         </article>
         <article class="card">
           <h3>知识引用可追溯</h3>
-          <p>企业产品与报价政策通过检索层读取，并校验知识库白名单与授权范围。引用按片段 ID 追溯到原文；已撤回的依据不得再被引用，评测会把这类引用判为失败，避免用过时政策给出未授权折扣。</p>
+          <p>企业产品与报价政策通过检索层读取（可选接入 WeKnora，本演示未启用），只检索白名单内的知识库。引用按片段 ID 追溯到原文；检索时会再读一次原文，已撤回或已改版的依据不会被引用；评测会检查需要查资料的任务是否真的查了、查到的依据能否引用。</p>
         </article>
         <article class="card">
           <h3>长任务受控执行</h3>
-          <p>商机深度分析往往跨多轮、耗时长。系统用显式状态机把每回合拆成意图识别、工具校验、结果观测和副作用提议，任务队列负责续跑。模型回合结束只是中间步骤，满足业务验收条件后才会进入终态。</p>
+          <p>商机深度分析往往跨多轮、耗时长。系统用显式状态机推进每回合：模型提出工具调用，门禁按效果分级校验，只读直接执行、可撤销写暂存后执行、外部动作转成提案，结果写成事件；任务队列负责续跑。模型回合结束只是中间步骤，满足业务验收条件后才会进入终态。</p>
         </article>
         <article class="card">
           <h3>交叉事实核验</h3>
@@ -133,7 +133,7 @@
     <footer>ForgeLink CRM · 马民浩 个人项目 · 项目介绍与静态交互演示（虚构数据）</footer>
   </main>
 
-  <script src="welcome.js?v=20261204b"></script>
+  <script src="welcome.js?v=20261204c"></script>
   <script>
     (function () {
       var KEY = "forgelink-crm_intro_seen_v1";

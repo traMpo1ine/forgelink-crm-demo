@@ -16,7 +16,7 @@
     'arch-ontology': {
       badge: '语义与权限闸门',
       title: '业务本体论口径校验 + 租户只读隔离',
-      body: '将 CRM 领域能力封装为强类型工具契约并在入口绑定组织与角色权限。查询先过本体论口径校验，底层走只读角色与行级安全隔离，拒绝臆造 SQL 与越权跨租户访问。',
+      body: '将 CRM 领域能力封装为强类型工具契约（Zod 入参校验），组织与 Agent 角色由系统在入口绑定，不由模型传入。业务口径类问题走本体论工具：只有认证过口径才生成查询计划，工具不接受 SQL 与组织参数；底层按组织做行级安全隔离。',
     },
     'arch-queue': {
       badge: '异步编排',
@@ -101,8 +101,8 @@
       tag: '数据隔离与语义门禁',
       title: '业务本体论口径校验 + 租户行级隔离',
       pain: '大模型直查业务表易臆造 SQL 口径，且多租户与跨客户场景下存在越权读取风险。',
-      design: '把 CRM 能力抽象为统一强类型工具契约，查询前先经业务本体论做先验口径核验，入口强制绑定组织租户与只读角色权限。',
-      guard: '零自由 SQL 越权 · 全操作可审计',
+      design: '把 CRM 能力抽象为统一强类型工具契约（Zod 入参校验）；业务口径类问题走本体论工具，只有认证过的口径才生成查询计划；组织租户与 Agent 角色权限由系统在入口绑定，模型无法指定。',
+      guard: '零自由 SQL · 工具调用全程留痕',
     },
     {
       tag: '三源数据权威分层',
@@ -386,7 +386,7 @@
           '<rect x="38" y="172" width="88" height="17" rx="5" fill="var(--am-brand-soft)"/>' +
           '<text x="45" y="184" font-size="10" font-weight="700" fill="var(--am-brand)">Ontology Gate</text>' +
           '<text x="38" y="206" font-size="12.5" font-weight="700" fill="var(--am-text)">业务本体论语义层</text>' +
-          '<text x="38" y="223" font-size="10.8" fill="var(--am-muted)">先验口径核验 · 只读角色</text>' +
+          '<text x="38" y="223" font-size="10.8" fill="var(--am-muted)">认证口径查询 · 不接受 SQL</text>' +
           '<text x="38" y="238" font-size="10.8" fill="var(--am-muted)">拦截臆造 SQL 与越权查询</text>' +
         '</g>' +
 
@@ -451,7 +451,7 @@
         '<g class="archm-node" data-node="arch-wiki">' +
           '<rect class="node-box" x="592" y="325" width="260" height="60" rx="10" fill="var(--am-elev)" stroke="var(--am-border-strong)" stroke-width="1.2" stroke-dasharray="5 4"/>' +
           '<text x="606" y="345" font-size="12.5" font-weight="700" fill="var(--am-muted)">产品知识库（可选 WeKnora）</text>' +
-          '<text x="606" y="363" font-size="10.8" fill="var(--am-muted)">产品手册 · 报价政策 · 按角色白名单授权</text>' +
+          '<text x="606" y="363" font-size="10.8" fill="var(--am-muted)">产品手册 · 报价政策 · 知识库 ID 白名单</text>' +
           '<text x="606" y="377" font-size="10.2" font-weight="600" fill="var(--am-muted)">片段 ID 引用 · 撤回依据拦截</text>' +
           '<rect x="776" y="366" width="68" height="16" rx="8" fill="var(--am-bg)" stroke="var(--am-border-strong)" stroke-width="0.9"/>' +
           '<text x="810" y="377.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--am-muted)">本演示未启用</text>' +
