@@ -366,8 +366,8 @@
           '<text x="326" y="74" font-size="11" fill="var(--am-muted)">按序回放思考/工具事件 · 审批对客提案</text>' +
 
           '<rect class="node-box" x="596" y="38" width="256" height="46" rx="9" fill="var(--am-node-fill)" stroke="var(--am-border)" stroke-width="1.2"/>' +
-          '<text x="610" y="57" font-size="12.5" font-weight="700" fill="var(--am-text)">销售漏斗与跟进编排</text>' +
-          '<text x="610" y="74" font-size="11" fill="var(--am-muted)">商机阶段 · 停滞风险雷达 · 策略版本</text>' +
+          '<text x="610" y="57" font-size="12.5" font-weight="700" fill="var(--am-text)">销售漏斗与跟进任务</text>' +
+          '<text x="610" y="74" font-size="11" fill="var(--am-muted)">商机阶段 · 停滞风险雷达 · 跟进任务</text>' +
         '</g>' +
 
         /* Connector P1 -> P2 (clean breathing room) */

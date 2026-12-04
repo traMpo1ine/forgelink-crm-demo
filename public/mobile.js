@@ -78,7 +78,13 @@
 
   function getRoute() {
     const h = window.location.hash || '#/app/inbox';
-    return (h.startsWith('#') ? h.slice(1) : h) || '/app/inbox';
+    const path = (h.startsWith('#') ? h.slice(1) : h) || '/app/inbox';
+    // 跟进流程已下线：旧链接统一回到概览
+    if (path.indexOf('/app/ai/followups') === 0) {
+      history.replaceState(null, '', '#/app');
+      return '/app';
+    }
+    return path;
   }
 
   function navigate(path) {
@@ -360,63 +366,6 @@
     `;
   }
 
-  function renderFollowupsMobile(route) {
-    const store = window.FollowupsDemoState;
-    const db = store ? store.load() : null;
-    if (!db) {
-      return '<div class="card"><strong>跟进流程</strong></div>';
-    }
-    const detail = route.indexOf('/app/ai/followups/') === 0 ? route.slice('/app/ai/followups/'.length) : '';
-    const pointer = detail ? db.pointers.find((item) => item.id === detail) : null;
-    const intro = `
-      <a class="btn sm primary" href="index.html#${esc(route || '/app/ai/followups')}">在桌面版打开</a>`;
-    if (pointer) {
-      const versions = db.versions.filter((item) => item.pointer_id === pointer.id);
-      const graph = pointer.draft_graph || (versions.find((item) => item.id === pointer.active_version_id) || {}).graph;
-      const nodes = (graph && graph.nodes) || [];
-      const enrollments = db.enrollments.filter((item) => item.pointer_id === pointer.id);
-      return `
-        ${intro}
-        <div class="card">
-          <strong>${esc(pointer.name)}</strong>
-          <div class="small muted" style="margin-top:6px;">状态 ${esc(pointer.status)} · 当前版本 ${(pointer.active_version_id || '—').slice(0, 8)}</div>
-        </div>
-        ${nodes
-          .map(
-            (node) => `
-          <div class="card">
-            <div class="small muted">${esc(node.type)}</div>
-            <div style="font-weight:600;margin-top:2px;">${esc(node.label)}</div>
-          </div>`
-          )
-          .join('')}
-        ${enrollments
-          .map((enrollment) => {
-            const contact = db.contacts.find((item) => item.id === enrollment.contact_id);
-            const same = enrollment.version_id === pointer.active_version_id;
-            return `
-            <div class="card">
-              <strong>${esc(contact ? contact.name : '联系人')}</strong>
-              <div class="small muted" style="margin-top:6px;">${esc(enrollment.status)} · ${(enrollment.version_id || '').slice(0, 8)} · ${same ? '当前版本' : '旧版本'}</div>
-            </div>`;
-          })
-          .join('')}
-        <button class="btn" data-m-nav="/app/ai/followups">返回流程列表</button>`;
-    }
-    return (
-      intro +
-      db.pointers
-        .map(
-          (item) => `
-        <button class="card" data-m-nav="/app/ai/followups/${item.id}" style="text-align:left;width:100%;">
-          <strong>${esc(item.name)}</strong>
-          <div class="small muted" style="margin-top:6px;">${esc(item.status)} · 当前版本 ${(item.active_version_id || '尚无').slice(0, 8)}</div>
-        </button>`
-        )
-        .join('')
-    );
-  }
-
   function renderActionsMobile() {
     const drafts = state.conversations.filter((c) => c.aiDraft && c.aiDraft.status === 'ready');
     const mems = [];
@@ -587,7 +536,6 @@
             <button class="btn" data-m-nav="/app/contacts">联系人</button>
             <button class="btn" data-m-nav="/app/replay">真实运行回放</button>
             <button class="btn" data-m-nav="/app/ai/evals">评测与安全</button>
-            <button class="btn" data-m-nav="/app/ai/followups">跟进流程</button>
             <button class="btn" id="m-open-arch-sheet" type="button">${svg('file', 14)}<span>架构与介绍</span></button>
             <a class="btn" href="index.html#/app/inbox">${svg('monitor', 14)}<span>切换桌面版</span></a>
           </div>
@@ -614,7 +562,6 @@
       '/app/ai/evals': '评测与安全',
       '/app/replay': '真实运行回放',
       '/app/actions': '待人工拍板',
-      '/app/ai/followups': '跟进流程',
       '/app/kanban': '销售漏斗',
       '/app/radar': '风险雷达',
       '/app/tasks': '跟进任务',
@@ -627,7 +574,6 @@
     else if (route === '/app/ai/workbench') bodyHtml = renderWorkbenchMobile();
     else if (route === '/app/kanban') bodyHtml = renderKanbanMobile();
     else if (route === '/app/ai/memory') bodyHtml = renderMemoryMobile();
-    else if (route === '/app/ai/followups' || route.indexOf('/app/ai/followups/') === 0) bodyHtml = renderFollowupsMobile(route);
     else if (route === '/app/actions') bodyHtml = renderActionsMobile();
     else if (route === '/app/replay' && window.ReplayViews) bodyHtml = window.ReplayViews.renderReplay();
     else if (route === '/app/ai/evals' && window.ReplayViews) bodyHtml = window.ReplayViews.renderReport();
@@ -639,7 +585,7 @@
           <span style="width:26px;height:26px;border-radius:7px;background:#171513;display:grid;place-items:center;flex-shrink:0;">
             <svg width="15" height="15" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f08c00"/></svg>
           </span>
-          <span class="m-title">${esc(titles[route] || (route.indexOf('/app/ai/followups') === 0 ? '跟进流程' : 'ForgeLink CRM'))}</span>
+          <span class="m-title">${esc(titles[route] || 'ForgeLink CRM')}</span>
         </div>
         <div class="m-header-right">
           <button class="btn sm" id="m-open-arch" type="button">${svg('file', 13)}<span>架构</span></button>
@@ -699,7 +645,6 @@
       state = window.createInitialDemoState();
       sheetType = null;
       saveState();
-      window.FollowupsDemoState?.reset();
       render();
       toast('已恢复初始演示数据');
     });

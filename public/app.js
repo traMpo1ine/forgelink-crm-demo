@@ -69,6 +69,11 @@
   function getRoute() {
     const h = window.location.hash || '#/app/contacts';
     const path = h.startsWith('#') ? h.slice(1) : h;
+    // 跟进流程已下线：旧链接统一回到概览
+    if (path.indexOf('/app/ai/followups') === 0) {
+      history.replaceState(null, '', '#/app');
+      return '/app';
+    }
     return path || '/app/contacts';
   }
 
@@ -92,19 +97,12 @@
     };
   }
 
-  function isFollowupsCanvasRoute(route) {
-    return route.indexOf('/app/ai/followups/') === 0;
-  }
 
   function navIsActive(itemPath, route) {
     if (itemPath === '/app') return route === '/app';
     return route === itemPath || route.indexOf(itemPath + '/') === 0;
   }
 
-  function mountFollowups() {
-    const el = document.getElementById('followups-root');
-    if (el && window.PiFollowupsDemo) window.PiFollowupsDemo.mount(el);
-  }
 
   function openModal(title, bodyHtml, onSubmit, okText = '确认') {
     const wrap = document.createElement('div');
@@ -333,13 +331,12 @@
     const force = !!(opts && opts.force);
     document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
     const route = getRoute();
-    const followupsRoot = document.getElementById('followups-root');
-    if (!force && followupsRoot && isFollowupsCanvasRoute(route) && followupsRoot.dataset.route === route) {
+    if (false) {
       document.querySelector('.sidebar')?.classList.toggle('collapsed', !!state.sidebarCollapsed);
       return;
     }
     const badges = getBadges();
-    const isFlush = route === '/app/inbox' || route === '/app/ai/workbench' || isFollowupsCanvasRoute(route);
+    const isFlush = route === '/app/inbox' || route === '/app/ai/workbench';
 
     const app = document.getElementById('app');
     app.innerHTML = `
@@ -429,7 +426,6 @@
     `;
 
     bindEvents();
-    mountFollowups();
   }
 
   function bindEvents() {
@@ -469,8 +465,6 @@
       el.onclick = () => {
         state = window.createInitialDemoState();
         saveState();
-        window.FollowupsDemoState?.reset();
-        window.PiFollowupsDemo?.resetQueries();
         render({ force: true });
         toast('已恢复初始演示数据');
       };
@@ -592,63 +586,6 @@
       };
     }
 
-    // Sequences / Followups list
-    document.querySelectorAll('[data-seq-tab]').forEach((el) => {
-      el.onclick = () => { state.sequencesTab = el.dataset.seqTab; render(); };
-    });
-    const seqSearch = document.getElementById('seq-search');
-    if (seqSearch) {
-      seqSearch.oninput = (e) => {
-        state.sequencesSearch = e.target.value;
-        render();
-        const el = document.getElementById('seq-search');
-        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-      };
-    }
-    document.querySelectorAll('[data-toggle-seq-auto]').forEach((el) => {
-      el.onclick = () => {
-        const seq = (state.sequences || []).find((s) => s.id === el.dataset.toggleSeqAuto);
-        if (seq) {
-          seq.autoSend = !seq.autoSend;
-          saveState();
-          render();
-          toast(seq.autoSend ? `「${seq.name}」已切换为受控自动跟进` : `「${seq.name}」已切回人工审批门禁`);
-        }
-      };
-    });
-    document.querySelectorAll('[data-action="new-sequence"]').forEach((el) => {
-      el.onclick = () => {
-        openModal(
-          '新建跟进流程',
-          `<div style="display:flex;flex-direction:column;gap:10px;">
-            <input class="input" id="m-seq-name" placeholder="流程名称，例如：展会线索 7 日破冰序列" />
-            <input class="input" id="m-seq-desc" placeholder="简述触发条件与外发守卫策略" />
-          </div>`,
-          () => {
-            const name = document.getElementById('m-seq-name').value.trim();
-            if (!name) return false;
-            state.sequences.unshift({
-              id: 'seq-' + Date.now(),
-              name,
-              desc: document.getElementById('m-seq-desc').value.trim() || '遵循默认外发审批门禁与客户记忆时间窗。',
-              stepsCount: 3,
-              stepsSummary: 'AI 起草 + 2 轮跟进',
-              categories: [{ label: '自定义触发', tone: 'info' }],
-              autoSend: false,
-              handoffGuard: '人工接管即暂停',
-              status: 'draft',
-              version: '草稿 v0.1',
-              enrolledCount: 0,
-              hasCanvas: true,
-            });
-            saveState();
-            render();
-            toast('已创建跟进流程草稿');
-          },
-          '创建流程'
-        );
-      };
-    });
 
     // Inbox interactions
     const inboxSearch = document.getElementById('inbox-search');

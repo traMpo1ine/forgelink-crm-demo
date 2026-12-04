@@ -28,6 +28,8 @@
     specialist_started: '专家子运行开始',
     specialist_completed: '专家子运行完成',
     collaboration_started: '协作开始',
+    collaboration_completed: '协作完成',
+    collaboration_conflict: '专家证据冲突',
   };
   const DECISION = {
     allowed_reversible_write: ['允许可撤销写', 'info'],
