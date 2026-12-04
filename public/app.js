@@ -294,7 +294,7 @@
         relations: 'crm_leads → contacts → customer_memories',
         template: `custom_ad_hoc_readonly_v1 · ${state.contacts.length} 条（上限 50 条）`,
       },
-      reply: `已基于当前工作区的 **${state.contacts.length} 位客户** 与 **${state.leads.length} 笔商机** 完成只读核验：\n- 指令：「${text}」\n- 当前共有 **${state.leads.filter((l) => l.staleHours >= 48).length} 笔高停滞商机** 需要重点人工跟进。\n- 所有外发建议均受「入站 ≠ 同意」护栏保护，不会未经审批外发。`,
+      reply: `已基于当前工作区的 **${state.contacts.length} 位客户** 与 **${state.leads.length} 笔商机** 完成只读核验：\n- 指令：「${text}」\n- 当前共有 **${state.leads.filter((l) => l.staleHours >= 24).length} 笔高停滞商机** 需要重点人工跟进。\n- 所有外发建议均受「入站 ≠ 同意」护栏保护，不会未经审批外发。`,
       proposal: null,
       proposalState: 'pending',
     });

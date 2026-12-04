@@ -304,7 +304,7 @@
               <div style="font-weight:650;margin-bottom:4px;">${esc(l.title)}</div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
                 <strong style="font-size:16px;">${fmtCny(l.valueCents)}</strong>
-                ${l.staleHours >= 48 ? `<span class="badge warning">停滞 ${l.staleHours}h</span>` : `<span class="badge">${esc(ct?.company || '')}</span>`}
+                ${l.staleHours >= 24 ? `<span class="badge warning">停滞 ${l.staleHours}h</span>` : `<span class="badge">${esc(ct?.company || '')}</span>`}
               </div>
               ${l.scope ? `<div class="small muted" style="margin-bottom:6px;">${esc(l.scope)}</div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">
@@ -370,7 +370,7 @@
     const drafts = state.conversations.filter((c) => c.aiDraft && c.aiDraft.status === 'ready');
     const mems = [];
     state.contacts.forEach((c) => c.memories.forEach((m) => { if (m.status === 'candidate') mems.push({ c, m }); }));
-    const stalled = state.leads.filter((l) => l.stage !== 'won' && l.staleHours >= 48);
+    const stalled = state.leads.filter((l) => l.stage !== 'won' && l.staleHours >= 24);
     const name = (id) => (state.contacts.find((c) => c.id === id) || {}).name || '';
     return `
       <div class="card">

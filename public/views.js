@@ -63,7 +63,7 @@ window.DemoViews = (function () {
         <div class="ind-facts">
           <div class="xs muted ind-scope">${esc(lead.scope)}</div>
           <div class="ind-chips">
-            <span class="badge ${late ? 'error' : 'outline'}" title="${late ? '非标交付超过 45 天：Agent 不给交期承诺，转售前架构师评审' : '交付周期'}">交付 ${lead.deliveryDays} 天${late ? ' · 超 45 天' : ''}</span>
+            <span class="badge ${late ? 'error' : 'outline'}" title="${late ? '非标交付超过 45 天：按组织记忆规则提示转售前架构师评审' : '交付周期'}">交付 ${lead.deliveryDays} 天${late ? ' · 超 45 天' : ''}</span>
             <span class="badge ${tone(lead.survey)}">勘察 ${esc(lead.survey)}</span>
             <span class="badge ${tone(lead.techAgreement)}">协议 ${esc(lead.techAgreement)}</span>
           </div>
@@ -166,9 +166,9 @@ window.DemoViews = (function () {
       }
     });
 
-    // 4. High-value Stalled Deals (>= 48h)
+    // 4. High-value Stalled Deals (>= 24h, RISK_COLD_HOURS)
     (state.leads || []).forEach((lead) => {
-      if (lead.stage !== 'won' && lead.staleHours >= 48) {
+      if (lead.stage !== 'won' && lead.staleHours >= 24) {
         const ct = state.contacts.find((c) => c.id === lead.contactId);
         items.push({
           id: 'act-stale-' + lead.id,
@@ -180,7 +180,7 @@ window.DemoViews = (function () {
           contact: ct,
           channel: '商机漏斗',
           time: fmtCny(lead.valueCents),
-          latestText: lead.title + ' · 超过 48 小时未推进',
+          latestText: lead.title + ' · 超过 24 小时未推进',
           actionTitle: '建议在工作台运行「本体论停滞诊断」',
           actionSub: '结合客户记忆生成合规回访方案',
           leadId: lead.id,
@@ -192,7 +192,6 @@ window.DemoViews = (function () {
   }
 
   function channelMicroIcon(channel) {
-    if (channel === 'WhatsApp') return `<span class="ch-icon wa" title="WhatsApp">${MINI_SVG.wa}</span>`;
     if (channel === '微信客服' || channel === '微信私域' || channel === '企业微信') return `<span class="ch-icon wx" title="微信">${MINI_SVG.wx}</span>`;
     return `<span class="ch-icon mail" title="${esc(channel)}">${MINI_SVG.mail}</span>`;
   }
@@ -201,7 +200,7 @@ window.DemoViews = (function () {
     const ch = c.channels || { wa: false, wx: false, mail: !!c.email, phone: !!c.phone };
     return `
       <div class="reach-row">
-        <span class="ch-icon ${ch.wx ? 'wx' : 'muted-ch'}" title="${ch.wx ? '微信客服已连通' : '未关联微信'}">${MINI_SVG.wx}</span>
+        <span class="ch-icon ${ch.wx ? 'wx' : 'muted-ch'}" title="${ch.wx ? '企业微信已连通' : '未关联企业微信'}">${MINI_SVG.wx}</span>
         <span class="ch-icon ${ch.mail ? 'mail' : 'muted-ch'}" title="${esc(c.email || '暂无邮箱')}">${MINI_SVG.mail}</span>
         <span class="ch-icon ${ch.phone ? 'phone' : 'muted-ch'}" title="${esc(c.phone || '暂不支持电话')}">${MINI_SVG.phone}</span>
       </div>`;
@@ -213,7 +212,7 @@ window.DemoViews = (function () {
     const candCount = (c.memories || []).filter((m) => m.status === 'candidate').length;
     const hasDraft = !!(conv && conv.aiDraft && conv.aiDraft.status === 'ready');
     const isHuman = !!(conv && conv.status === 'human');
-    const isStalled = !!(lead && lead.stage !== 'won' && lead.staleHours >= 48);
+    const isStalled = !!(lead && lead.stage !== 'won' && lead.staleHours >= 24);
 
     let badgeTone = 'success';
     if (c.crmCategory === 'stalled' || isStalled) badgeTone = 'error';
@@ -349,7 +348,7 @@ window.DemoViews = (function () {
             <div class="kpi-icon-box">${MINI_SVG.inbox}</div>
             <div class="kpi-label">收件箱未读消息</div>
             <div class="kpi-val">${unreadConvs}</div>
-            <div class="kpi-sub">企业微信 · 邮件 · 电话纪要统一归并</div>
+            <div class="kpi-sub">企业微信与邮件会话归并</div>
           </div>
           <div class="kpi-cell clickable" data-nav="/app/ai/memory">
             <div class="kpi-icon-box">${MINI_SVG.brain}</div>
@@ -458,7 +457,7 @@ window.DemoViews = (function () {
         <div class="page-header">
           <div>
             <h1 class="page-title">待人工拍板</h1>
-            <p class="page-desc">AI 已完成全渠道会话分类、草稿起草与记忆提取。在状态写入或消息外发前，由你一键批准、编辑或忽略。</p>
+            <p class="page-desc">AI 已完成多渠道会话分类、草稿起草与记忆提取。在状态写入或消息外发前，由你一键批准、编辑或忽略。</p>
           </div>
           <div class="page-actions">
             <button class="btn" data-nav="/app/ai/workbench">进入 Agent 工作台</button>
@@ -470,7 +469,7 @@ window.DemoViews = (function () {
             <div class="kpi-icon-box">${MINI_SVG.inbox}</div>
             <div class="kpi-label">待拍板总数</div>
             <div class="kpi-val">${allItems.length}</div>
-            <div class="kpi-sub">跨渠道与 AI 中台统一聚合</div>
+            <div class="kpi-sub">多渠道与 Agent 中台统一聚合</div>
           </div>
           <div class="kpi-cell clickable" data-actions-filter="draft">
             <div class="kpi-icon-box" style="color:var(--info-fg);background:var(--info-bg);border-color:var(--info-border);">${MINI_SVG.sparkle}</div>
@@ -488,7 +487,7 @@ window.DemoViews = (function () {
             <div class="kpi-icon-box" style="color:var(--warning-fg);background:var(--warning-bg);border-color:var(--warning-border);">${MINI_SVG.alert}</div>
             <div class="kpi-label">停滞风险与提案</div>
             <div class="kpi-val">${riskCount}</div>
-            <div class="kpi-sub">超过 48h 未推进的高价值商机</div>
+            <div class="kpi-sub">超过 24 小时未推进的高价值商机</div>
           </div>
         </div>
 
@@ -723,7 +722,7 @@ window.DemoViews = (function () {
                                 <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--border-subtle);">
                                   <label class="check-row"><input type="checkbox" id="cf-action" ${f.onlyActionReq ? 'checked' : ''} /> 仅看 AI 变更 / 需人工拍板</label>
                                   <label class="check-row"><input type="checkbox" id="cf-mem" ${f.onlyPendingMem ? 'checked' : ''} /> 仅看含待审核客户记忆</label>
-                                  <label class="check-row"><input type="checkbox" id="cf-stalled" ${f.onlyStalled ? 'checked' : ''} /> 仅看停滞超过 48h 商机</label>
+                                  <label class="check-row"><input type="checkbox" id="cf-stalled" ${f.onlyStalled ? 'checked' : ''} /> 仅看停滞超过 24 小时商机</label>
                                 </div>
                               </div>`
                            : ''
@@ -1035,7 +1034,7 @@ window.DemoViews = (function () {
         <div class="page-header" style="margin-bottom:14px;">
           <div>
             <h1 class="page-title">会话收件箱</h1>
-            <p class="page-desc">全渠道客户会话归并一处，AI 自动分类并起草回复，人工一键审核外发。</p>
+            <p class="page-desc">企业微信与邮件会话归并一处，AI 自动分类并起草回复，人工一键审核外发。</p>
           </div>
           <div class="page-actions">
             <span class="xs muted" style="display:inline-flex;align-items:center;gap:5px;">
@@ -1302,7 +1301,7 @@ window.DemoViews = (function () {
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <strong style="font-size:15px;">Agent–CRM 工作台</strong>
               <select class="select" id="wb-agent" style="width:auto;height:32px;padding:0 10px;font-size:12.5px;">
-                ${['商机诊断 Agent', '记忆整理 Agent', '销售跟进 Agent', '客服分流 Agent']
+                ${['CRM 情报员', '销售运营 Agent', '客户沟通 Agent']
                   .map((a) => `<option ${state.workbenchAgent === a ? 'selected' : ''}>${a}</option>`)
                   .join('')}
               </select>
@@ -1497,7 +1496,7 @@ window.DemoViews = (function () {
         <div class="page-header">
           <div>
             <h1 class="page-title">销售漏斗</h1>
-            <p class="page-desc">线索 → 现场勘察 → 方案与技术协议 → 商务谈判 → 签约。停滞超 48 小时亮灯；非标交付超过 45 天标红，按规则转售前架构师评审。</p>
+            <p class="page-desc">线索 → 现场勘察 → 方案与技术协议 → 商务谈判 → 签约。停滞超 24 小时亮灯；非标交付超过 45 天标红，按组织记忆规则提示转售前架构师评审。</p>
           </div>
           <div class="page-actions">
             <span class="badge outline tabular">进行中 ${fmtCny(openSum)} · 已签约 ${fmtCny(wonSum)}</span>
@@ -1531,7 +1530,7 @@ window.DemoViews = (function () {
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                           <span class="tabular" style="font-weight:700;font-size:15px;">${fmtCny(l.valueCents)}</span>
                           ${
-                            l.staleHours >= 48
+                            l.staleHours >= 24
                               ? `<span class="badge error"><span class="dot"></span>停滞 ${l.staleHours}h</span>`
                               : hasDraft
                                 ? `<span class="ai-draft-pill">${MINI_SVG.sparkle} AI 草稿</span>`
@@ -1601,7 +1600,7 @@ window.DemoViews = (function () {
           <div class="data-shell-head">
             <div>
               <div class="data-shell-title">组织级 AI 护栏规则</div>
-              <div class="data-shell-sub">全局强制约束，所有 Agent 与自动跟进序列必须遵守</div>
+              <div class="data-shell-sub">组织记忆规则：版本化管理，运行时注入每个 Agent 的上下文，由模型遵循；动作是否执行仍由审批闸门决定</div>
             </div>
           </div>
           <div class="grid-3">
@@ -1765,7 +1764,7 @@ window.DemoViews = (function () {
         <div class="page-header">
           <div>
             <h1 class="page-title">日程预约</h1>
-            <p class="page-desc">自动避开客户记忆中的禁呼时段，安排电话回访与产品演示。</p>
+            <p class="page-desc">电话回访与产品演示日程；销售运营 Agent 安排跟进时会读到客户记忆里的联系时段偏好，跟进先生成提案，人工确认后才生效。</p>
           </div>
         </div>
         <div class="grid-2">
@@ -1852,7 +1851,7 @@ window.DemoViews = (function () {
           </div>
           <div class="card">
             <div class="data-shell-title" style="margin-bottom:4px;">交付周期 · 进行中商机</div>
-            <div class="xs muted" style="margin-bottom:12px;">非标交付超过 45 天：Agent 不给交期承诺，按规则转售前架构师评审</div>
+            <div class="xs muted" style="margin-bottom:12px;">非标交付超过 45 天：Agent 不给交期承诺，按组织记忆规则提示转售前架构师评审</div>
             ${(() => {
               const open = state.leads.filter((l) => l.stage !== 'won' && l.deliveryDays).sort((a, b) => b.deliveryDays - a.deliveryDays);
               const max = Math.max(60, ...open.map((l) => l.deliveryDays));
