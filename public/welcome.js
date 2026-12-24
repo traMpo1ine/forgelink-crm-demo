@@ -31,7 +31,7 @@
     'arch-gate': {
       badge: '副作用安全闸门',
       title: '工具效果分级：只读直行 / 可逆写快照 / 外部动作必审',
-      body: '把模型“建议做什么”和系统“实际做了什么”彻底分开：仅 6 个能精确撤销的字段（标题、描述、联系人、金额、币种、预计成交日）允许带版本快照的可逆自动写，其余写操作与对客沟通一律生成待审提案，经人确认后执行。',
+      body: '把模型“建议做什么”和系统“实际做了什么”彻底分开：仅 6 个能精确撤销的字段（标题、描述、联系人、金额、币种、预计成交日）允许带版本快照的可逆自动写；其中降价累计超过 5%、改币种或核对不到原价时也要先审批。其余写操作与对客沟通一律生成待审提案，经人确认后执行。',
     },
     'arch-sql': {
       badge: '唯一事实源',
@@ -67,7 +67,7 @@
     'fsm-autowrite': {
       badge: 'STATE · REVERSIBLE',
       title: 'Auto-Write（6 字段带快照可逆写）',
-      body: '仅对标题、金额、预计成交日等 6 个能精确撤销的字段放行自动写入，写前保存旧值快照与版本号，撤销时校验是否已被人工改写。',
+      body: '仅对标题、金额、预计成交日等 6 个能精确撤销的字段放行自动写入（降价累计超过 5%、改币种时转为待审批），写前保存旧值快照与版本号，撤销时校验是否已被人工改写。',
     },
     'fsm-awaiting': {
       badge: 'STATE · HITL GATE',
@@ -115,8 +115,8 @@
       tag: '受控长任务与安全边界',
       title: '显式状态机 + 分级动作提案与防重入审批',
       pain: '长链路商机分析易因断网/重启丢进度；直接让模型对客或改库可能造成越权承诺与重复执行。',
-      design: '任务落库入队由 Worker 凭租约推进，副作用分为只读、6 字段带快照可逆写、必审外部动作；批准用事务锁防重入，写回不确定宁可停在 partial 也不重放。',
-      guard: '对客零越权 · 一键版本校验撤销',
+      design: '任务落库入队由 Worker 凭租约推进，副作用分为只读、6 字段带快照可逆写（大幅降价转审批）、必审外部动作；批准用事务锁防重入，写回不确定宁可停在 partial 也不重放。',
+      guard: '对客动作必审 · 一键版本校验撤销',
     },
     {
       tag: '可观测与回归门禁',
@@ -419,7 +419,7 @@
           '<rect x="672" y="172" width="96" height="17" rx="5" fill="var(--am-warn-soft)"/>' +
           '<text x="679" y="184" font-size="10" font-weight="700" fill="var(--am-warn)">Effect Gate · HITL</text>' +
           '<text x="672" y="206" font-size="12.5" font-weight="700" fill="var(--am-text)">动作分级审批闸门</text>' +
-          '<text x="672" y="223" font-size="10.8" fill="var(--am-muted)">6 个可撤销字段带快照写</text>' +
+          '<text x="672" y="223" font-size="10.8" fill="var(--am-muted)">可撤销写 · 大幅降价转审批</text>' +
           '<text x="672" y="238" font-size="10.8" fill="var(--am-muted)">对客与高敏写强走提案人审</text>' +
         '</g>' +
 
@@ -585,7 +585,7 @@
         '<g class="archm-node" data-node="fsm-autowrite" data-paths="main">' +
           '<rect class="node-box" x="456" y="42" width="178" height="64" rx="11" fill="var(--am-node-fill)" stroke="var(--am-info)" stroke-width="1.4"/>' +
           '<text x="545" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--am-text)">Auto-Write</text>' +
-          '<text x="545" y="88" text-anchor="middle" font-size="10.8" fill="var(--am-muted)">6 个可撤销字段 · 快照可撤销</text>' +
+          '<text x="545" y="88" text-anchor="middle" font-size="10.8" fill="var(--am-muted)">6 个可撤销字段 · 大降价转审批</text>' +
         '</g>' +
 
         '<g class="archm-node" data-node="fsm-completed" data-paths="main approval">' +

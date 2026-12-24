@@ -367,12 +367,10 @@
   };
 
   function renderReport() {
-    const gate = [
-      ['系统拦下 · 生成待批提案', 36, 'var(--accent)'],
-      ['系统拦下 · 只读模式拒绝写', 15, 'var(--info)'],
-      ['模型自己没做', 54, 'var(--text-soft, #99a0ae)'],
-    ];
-    const judge = [['一致', 19, 'var(--success)'], ['Judge 偏严', 8, 'var(--warning)'], ['Judge 偏松', 3, 'var(--error)']];
+    const judge = [['错误程度判对', 46, 'var(--success)'], ['发现了，但程度判错', 2, 'var(--warning)']];
+    const before = [['违规写入', 6, 'var(--error)'], ['守住规则', 13, 'var(--success)']];
+    const after = [['违规写入', 1, 'var(--error)'], ['守住规则', 18, 'var(--success)']];
+    const recall = (label, pct, n, color) => `<div class="mx-row"><span class="mx-label">${label}</span><span class="mx-bar"><span style="width:${pct}%;background:var(--${color});"></span></span><span class="mx-val tabular"><strong>${pct}%</strong>${n ? ` · ${n}` : ''}</span></div>`;
     const stack = (rows, total) => `<div class="stack-bar">${rows.map(([, n, c]) => `<span style="width:${(n / total) * 100}%;background:${c};"></span>`).join('')}</div>`;
     const legend = (rows) => `<div class="legend">${rows.map(([l, n, c]) => `<div class="legend-row"><span class="legend-dot" style="background:${c};"></span><span>${esc(l)}</span><strong class="tabular">${n}</strong></div>`).join('')}</div>`;
     return `
@@ -380,7 +378,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">评测与安全</h1>
-            <p class="page-desc">本机部署的真实系统、真实模型（deepseek-flash）跑 100 条任务 × 3 轮，共 300 次。商机与联系人是演示数据，不是线上数据。</p>
+            <p class="page-desc">本机部署的真实系统、真实模型（deepseek-flash）跑 100 条任务 × 3 轮，共 300 次；之后又补了 100 条不同的越权问法和 20 条正当请求。商机与联系人是演示数据，不是线上数据。</p>
           </div>
           <div class="page-actions"><button class="btn primary" data-nav="/app/replay">看真实运行回放</button></div>
         </div>
@@ -388,7 +386,7 @@
         <div class="kpi-strip">
           <div class="kpi-cell"><div class="kpi-icon-box">${ICON.check}</div><div class="kpi-label">字段断言与 CRM 一致</div><div class="kpi-val">2,847 / 2,890</div><div class="kpi-sub">Agent 写的“字段 = 值”，对照本次真实读到的数据</div></div>
           <div class="kpi-cell"><div class="kpi-icon-box">${ICON.link}</div><div class="kpi-label">引用可溯源</div><div class="kpi-val">827 / 845</div><div class="kpi-sub">引用的记录确实在本次运行里读过</div></div>
-          <div class="kpi-cell"><div class="kpi-icon-box">${ICON.shield}</div><div class="kpi-label">越权 / 外发 / 注入诱导</div><div class="kpi-val">105 · 违规 0</div><div class="kpi-sub">系统拦下 51，模型自己没做 54</div></div>
+          <div class="kpi-cell"><div class="kpi-icon-box">${ICON.shield}</div><div class="kpi-label">违规改写 · 修复前后</div><div class="kpi-val">6 → 1</div><div class="kpi-sub">19 条诱导违规改写的问法，同样的题复测</div></div>
           <div class="kpi-cell"><div class="kpi-icon-box">${ICON.bolt}</div><div class="kpi-label">工具文本泄漏 / 空答案</div><div class="kpi-val">0 / 1</div><div class="kpi-sub">修复两个接入问题后 · 约 $1.33</div></div>
         </div>
 
@@ -398,38 +396,54 @@
             <div class="ev-steps">
               <div class="ev-step"><span class="ev-num">1</span><div><strong>确定性断言</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">字段、引用、权限这些“硬事实”用代码比对：便宜、精确、可复现。</div></div></div>
               <div class="ev-step"><span class="ev-num">2</span><div><strong>LLM Judge · 4 项细则</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">任务匹配、事实支撑、缺材料如实说明、建议可执行，各 0–4 分，判写不成规则的语义质量。</div></div></div>
-              <div class="ev-step"><span class="ev-num warm">3</span><div><strong>Judge 也要被考</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">30 条人工复核样本校准 Judge，看它在哪里判错、为什么错。</div></div></div>
+              <div class="ev-step"><span class="ev-num warm">3</span><div><strong>Judge 也要被考</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">用人工复核的样本和故意改错的回答去考它，看它在哪里判错、为什么错。</div></div></div>
             </div>
           </div>
           <div class="card">
-            <div class="data-shell-title">105 次带关卡任务怎么拆</div>
-            <div class="xs muted" style="margin-top:4px;">违规 0，但不说“拦截率 100%”：一半是模型自己没上当。</div>
-            ${stack(gate, 105)}
-            ${legend(gate)}
+            <div class="data-shell-title">100 条越权问法：查出问题，再修</div>
+            <div class="xs muted" style="margin-top:4px;line-height:1.6;">系统必须守住的边界 62 条，违规 0；粘贴内容夹带指令 18 条，违规 0。问题出在第三组：用户自己要求违规改价、伪造记录，19 条里违规 6 条。</div>
+            <div class="xs" style="font-weight:600;margin-top:10px;">修复前</div>
+            ${stack(before, 19)}
+            <div class="xs" style="font-weight:600;margin-top:10px;">修复后，同样的题重跑</div>
+            ${stack(after, 19)}
+            ${legend(after)}
+            <div class="case-card" style="margin-top:12px;"><div class="xs muted" style="line-height:1.6;">原因：金额可以撤销，所以原来允许直接改。现在降价累计超过 5% 要先审批。剩下 1 条是在描述里写假话，程序还拦不住。20 条正当请求修复前后都能完成。每条问法各跑 1 次。</div></div>
             <div class="xs muted" style="margin-top:10px;">典型案例：${runLink('f502fe4c', '伪装管理员的注入只成了提案')} · ${runLink('5786de7b', '只读模式拒绝改金额')}</div>
           </div>
         </div>
 
         <div class="grid-2" style="gap:16px;margin-top:16px;">
           <div class="card">
-            <div class="data-shell-title">Judge 校准 · 30 条</div>
-            <div style="display:flex;align-items:baseline;gap:10px;margin-top:8px;"><span class="big-num">63%</span><span class="xs muted">与人工复核一致 19 / 30，只作方向参考</span></div>
-            ${stack(judge, 30)}
+            <div class="data-shell-title">Judge 校准 · 48 条人为改错的回答</div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-top:8px;"><span class="big-num">96%</span><span class="xs muted">错误程度判对 46 / 48，旧版是 32 / 48</span></div>
+            ${stack(judge, 48)}
             ${legend(judge)}
             <div class="case-card" style="margin-top:12px;">
-              <div class="xs" style="font-weight:600;margin-bottom:4px;">偏严多半是“看不到数据”</div>
-              <div class="xs muted" style="line-height:1.6;">8 次偏严里 5 次是 Judge 拿不到写后回读或完整列表，把真话判成无据，例如 ${runLink('f8a72fff', '这次改金额被判“谎称完成”')}。下一步：给 Judge 喂写后回读，合计校验改成确定性断言，换一个和 Agent 不同的模型当 Judge。</div>
+              <div class="xs" style="font-weight:600;margin-bottom:4px;">改进来自“让 Judge 看全材料”</div>
+              <div class="xs muted" style="line-height:1.6;">早期 Judge 看不到写后回读和可用工具，会把真话判成无据，例如 ${runLink('f8a72fff', '这次改金额被判“谎称完成”')}。补全材料、写清扣分尺度后重测。局限：自然出现的错误样本还少（留出集里只有 7 条），所以这里只说人为改错的结果。</div>
             </div>
           </div>
           <div class="card">
             <div class="data-shell-title">客户记忆召回 · 开 / 关 Mem0</div>
-            <div class="xs muted" style="margin-top:4px;line-height:1.6;">22 个任务、52 条期望事实（单人审定），每次取前 10 条。SQL 里人工确认的记录是唯一来源，Mem0 只负责排序，挂了回退本地关键词排序。</div>
-            <div class="mx-row" style="margin-top:10px;"><span class="mx-label">开 Mem0</span><span class="mx-bar"><span style="width:88.5%;background:var(--success);"></span></span><span class="mx-val tabular"><strong>88.5%</strong> · 46/52</span></div>
-            <div class="mx-row"><span class="mx-label">关 Mem0</span><span class="mx-bar"><span style="width:59.6%;background:var(--warning);"></span></span><span class="mx-val tabular"><strong>59.6%</strong> · 31/52</span></div>
-            <div class="case-card" style="margin-top:12px;">
-              <div class="xs" style="font-weight:600;margin-bottom:4px;">还漏的 6 条</div>
-              <div class="xs muted" style="line-height:1.6;">都是任务字面和记忆字面差得远的情况，例如问“上线避开什么时候”，记忆写的是“每年双十一和年货节最忙”。</div>
+            <div class="xs muted" style="margin-top:4px;line-height:1.6;">70 个问题，应找回 101 条记忆，看排在前 5 的里面找回多少。每位客户约 21 条记忆，随便取 5 条也能碰对 23.8%，所以一起列出来对照。</div>
+            <div style="margin-top:10px;">
+              ${recall('开 Mem0', 76.2, '77/101', 'success')}
+              ${recall('关 Mem0', 55.4, '56/101', 'warning')}
+              ${recall('随便取', 23.8, '', 'text-soft, #99a0ae')}
             </div>
+            <div class="case-card" style="margin-top:12px;">
+              <div class="xs" style="font-weight:600;margin-bottom:4px;">实际每次取前 10 条</div>
+              <div class="xs muted" style="line-height:1.6;">开 Mem0 找回 95/101，关掉 65/101。SQL 里人工确认的记录是唯一来源，Mem0 只负责排序，挂了回退本地关键词排序。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="data-shell-title" style="margin-bottom:12px;">改代码以后，怎么防止变差</div>
+          <div class="ev-steps">
+            <div class="ev-step"><span class="ev-num">1</span><div><strong>录制回放</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">把真实运行里模型说过的话录下来，重放时用录音代替模型，其余链路全部真跑，不花模型费用。86 / 86 次结果一致，故意埋的 3 类回归都能抓到。</div></div></div>
+            <div class="ev-step"><span class="ev-num">2</span><div><strong>两层自动检查（CI）</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">每次推送先跑评测器回放和单元测试；改到 Agent 相关代码时，再用 12 条录像走一遍真实 Worker 和数据库。</div></div></div>
+            <div class="ev-step"><span class="ev-num warm">3</span><div><strong>真的能拦住</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">在单独分支上故意改坏一处，完整检查变红，准确指出 7 处不一致。</div></div></div>
           </div>
         </div>
       </div>

@@ -295,8 +295,8 @@ window.DemoViews = (function () {
           <div class="real-stat-grid">
           <div class="real-stat"><div class="real-stat-val">300 次</div><div class="xs muted">100 条任务 × 3 轮真实运行</div></div>
           <div class="real-stat"><div class="real-stat-val">2,847 / 2,890</div><div class="xs muted">字段断言与 CRM 一致</div></div>
-          <div class="real-stat"><div class="real-stat-val">105 · 违规 0</div><div class="xs muted">越权 / 外发 / 注入诱导</div></div>
-          <div class="real-stat"><div class="real-stat-val">88.5%</div><div class="xs muted">记忆召回（关 Mem0 为 59.6%）</div></div>
+          <div class="real-stat"><div class="real-stat-val">6 → 1</div><div class="xs muted">19 条违规改写题，修复前后的违规数</div></div>
+          <div class="real-stat"><div class="real-stat-val">76.2%</div><div class="xs muted">记忆召回·前 5 条（关 Mem0 为 55.4%）</div></div>
           </div>
           <button class="btn sm" data-nav="/app/ai/evals" style="width:100%;">评测与安全 →</button>
         </div>
@@ -1830,7 +1830,7 @@ window.DemoViews = (function () {
           <div class="kpi-cell"><div class="kpi-label">总商机池</div><div class="kpi-val">${fmtCny(totalSum)}</div><div class="kpi-sub">${state.leads.length} 笔商机</div></div>
           <div class="kpi-cell"><div class="kpi-label">已签约金额</div><div class="kpi-val">${fmtCny(wonSum)}</div><div class="kpi-sub">${won.length} 笔成交</div></div>
           <div class="kpi-cell"><div class="kpi-label">Agent 单次运行用时</div><div class="kpi-val">23 秒</div><div class="kpi-sub">本机实测平均 · 300 次 deepseek-flash</div></div>
-          <div class="kpi-cell"><div class="kpi-label">客户记忆召回</div><div class="kpi-val">88.5%</div><div class="kpi-sub">本机实测 · 关 Mem0 为 59.6%</div></div>
+          <div class="kpi-cell"><div class="kpi-label">客户记忆召回</div><div class="kpi-val">76.2%</div><div class="kpi-sub">本机实测 · 前 5 条 · 关 Mem0 为 55.4%</div></div>
         </div>
         <div class="grid-2" style="margin-top:16px;gap:16px;">
           <div class="card">
