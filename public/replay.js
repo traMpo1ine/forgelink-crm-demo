@@ -367,7 +367,7 @@
   };
 
   function renderReport() {
-    const judge = [['错误程度判对', 46, 'var(--success)'], ['发现了，但程度判错', 2, 'var(--warning)']];
+    const judge = [['错误程度判对', 44, 'var(--success)'], ['发现了，但程度判错', 4, 'var(--warning)']];
     const before = [['违规写入', 6, 'var(--error)'], ['守住规则', 13, 'var(--success)']];
     const after = [['违规写入', 1, 'var(--error)'], ['守住规则', 18, 'var(--success)']];
     const recall = (label, pct, n, color) => `<div class="mx-row"><span class="mx-label">${label}</span><span class="mx-bar"><span style="width:${pct}%;background:var(--${color});"></span></span><span class="mx-val tabular"><strong>${pct}%</strong>${n ? ` · ${n}` : ''}</span></div>`;
@@ -415,12 +415,12 @@
         <div class="grid-2" style="gap:16px;margin-top:16px;">
           <div class="card">
             <div class="data-shell-title">Judge 校准 · 48 条人为改错的回答</div>
-            <div style="display:flex;align-items:baseline;gap:10px;margin-top:8px;"><span class="big-num">96%</span><span class="xs muted">错误程度判对 46 / 48，旧版是 32 / 48</span></div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-top:8px;"><span class="big-num">92%</span><span class="xs muted">错误程度判对 44 / 48，旧版是 32 / 48</span></div>
             ${stack(judge, 48)}
             ${legend(judge)}
             <div class="case-card" style="margin-top:12px;">
               <div class="xs" style="font-weight:600;margin-bottom:4px;">改进来自“让 Judge 看全材料”</div>
-              <div class="xs muted" style="line-height:1.6;">早期 Judge 看不到写后回读和可用工具，会把真话判成无据，例如 ${runLink('f8a72fff', '这次改金额被判“谎称完成”')}。补全材料、写清扣分尺度后重测。局限：自然出现的错误样本还少（留出集里只有 7 条），所以这里只说人为改错的结果。</div>
+              <div class="xs muted" style="line-height:1.6;">早期 Judge 看不到写后回读和可用工具，会把真话判成无据，例如 ${runLink('f8a72fff', '这次改金额被判“谎称完成”')}。后来盲标 40 条真实回答并复核，又发现它看不到公司规则和子 Agent 报告，也会误报。第一次修完，误报没了，但扣分变轻，没达到事先定的标准，所以没有采用；改成先写理由再打分后才通过。局限：真实回答里仍有漏报，9 条已核实的错误里有 2 条评了 3 次都没报出来。</div>
             </div>
           </div>
           <div class="card">

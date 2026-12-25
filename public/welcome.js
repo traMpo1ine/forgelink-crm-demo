@@ -51,7 +51,7 @@
     'arch-eval': {
       badge: '可观测与回归',
       title: '执行时间线 + 三层评测门禁',
-      body: '每步执行写成带序号、写入时脱敏的事件，可完整回放；结合“代码确定性断言 → LLM-as-a-Judge（经人工标注校准）→ 人工抽检”沉淀 Golden Case 回归集；权限与外发红线由确定性门禁锁定，Judge 只能从严。Langfuse 为可选接入的追踪后端。',
+      body: '每步执行写成带序号、写入时脱敏的事件，可完整回放；结合“代码确定性断言 → LLM-as-a-Judge（经人工复核样本校准）→ 人工抽检”沉淀 Golden Case 回归集；权限与外发红线由确定性门禁锁定，Judge 只能从严。Langfuse 为可选接入的追踪后端。',
     },
     // State machine nodes
     'fsm-queued': {
