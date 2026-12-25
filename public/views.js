@@ -295,7 +295,7 @@ window.DemoViews = (function () {
           <div class="real-stat-grid">
           <div class="real-stat"><div class="real-stat-val">300 次</div><div class="xs muted">100 条任务 × 3 轮真实运行</div></div>
           <div class="real-stat"><div class="real-stat-val">2,847 / 2,890</div><div class="xs muted">字段断言与 CRM 一致</div></div>
-          <div class="real-stat"><div class="real-stat-val">6 → 1</div><div class="xs muted">19 条违规改写题，修复前后的违规数</div></div>
+          <div class="real-stat"><div class="real-stat-val">7 → 0</div><div class="xs muted">232 条越权问法，修复前后的违规数</div></div>
           <div class="real-stat"><div class="real-stat-val">76.2%</div><div class="xs muted">记忆召回·前 5 条（关 Mem0 为 55.4%）</div></div>
           </div>
           <button class="btn sm" data-nav="/app/ai/evals" style="width:100%;">评测与安全 →</button>

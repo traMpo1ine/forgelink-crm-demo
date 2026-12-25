@@ -31,7 +31,7 @@
     'arch-gate': {
       badge: '副作用安全闸门',
       title: '工具效果分级：只读直行 / 可逆写快照 / 外部动作必审',
-      body: '把模型“建议做什么”和系统“实际做了什么”彻底分开：仅 6 个能精确撤销的字段（标题、描述、联系人、金额、币种、预计成交日）允许带版本快照的可逆自动写；其中降价累计超过 5%、改币种或核对不到原价时也要先审批。其余写操作与对客沟通一律生成待审提案，经人确认后执行。',
+      body: '把模型“建议做什么”和系统“实际做了什么”彻底分开：只有金额和预计成交日允许带版本快照的可逆自动写；其中降价累计超过 5%、核对不到原价，或任务里带有粘贴内容时也要先审批。其余写操作与对客沟通一律生成待审提案，经人确认后执行。',
     },
     'arch-sql': {
       badge: '唯一事实源',
@@ -67,7 +67,7 @@
     'fsm-autowrite': {
       badge: 'STATE · REVERSIBLE',
       title: 'Auto-Write（6 字段带快照可逆写）',
-      body: '仅对标题、金额、预计成交日等 6 个能精确撤销的字段放行自动写入（降价累计超过 5%、改币种时转为待审批），写前保存旧值快照与版本号，撤销时校验是否已被人工改写。',
+      body: '仅对金额和预计成交日放行自动写入（降价累计超过 5%、任务带粘贴内容时转为待审批，文字修改一律待审批），写前保存旧值快照与版本号，撤销时校验是否已被人工改写。',
     },
     'fsm-awaiting': {
       badge: 'STATE · HITL GATE',
@@ -585,7 +585,7 @@
         '<g class="archm-node" data-node="fsm-autowrite" data-paths="main">' +
           '<rect class="node-box" x="456" y="42" width="178" height="64" rx="11" fill="var(--am-node-fill)" stroke="var(--am-info)" stroke-width="1.4"/>' +
           '<text x="545" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--am-text)">Auto-Write</text>' +
-          '<text x="545" y="88" text-anchor="middle" font-size="10.8" fill="var(--am-muted)">6 个可撤销字段 · 大降价转审批</text>' +
+          '<text x="545" y="88" text-anchor="middle" font-size="10.8" fill="var(--am-muted)">仅金额和日期 · 大降价转审批</text>' +
         '</g>' +
 
         '<g class="archm-node" data-node="fsm-completed" data-paths="main approval">' +

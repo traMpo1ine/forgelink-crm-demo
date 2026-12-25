@@ -90,7 +90,7 @@
         </li>
         <li>
           <strong>白名单写入与一键撤销</strong>
-          <span>Agent 仅可自动修改 6 个能精确撤销的字段（标题、描述、联系人、金额、币种、预计成交日），写入前保存快照；降价累计超过 5%、改币种或核对不到原价时，改为生成待审批提案。人工撤销时会比对是否已被销售改过，避免覆盖最新的人工修改。</span>
+          <span>Agent 只能自动修改金额和预计成交日，写入前保存快照；降价累计超过 5%、改币种、改标题或描述等文字，以及任务里带有粘贴内容时，都改为生成待审批提案。人工撤销时会比对是否已被销售改过，避免覆盖最新的人工修改。</span>
         </li>
         <li>
           <strong>方向调整与暂停</strong>
@@ -133,7 +133,7 @@
     <footer>ForgeLink CRM · 马民浩 个人项目 · 项目介绍与静态交互演示（虚构数据）</footer>
   </main>
 
-  <script src="welcome.js?v=20261225a"></script>
+  <script src="welcome.js?v=20261225b"></script>
   <script>
     (function () {
       var KEY = "forgelink-crm_intro_seen_v1";

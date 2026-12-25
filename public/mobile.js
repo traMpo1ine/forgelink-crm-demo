@@ -375,7 +375,7 @@
     return `
       <div class="card">
         <strong>待人工拍板 ${drafts.length + mems.length + stalled.length} 项</strong>
-        <div class="small muted" style="margin-top:6px;line-height:1.6;">对客外发和不可逆动作都在这里等你决定；可撤销的商机字段修改会直接执行并留撤销参数，但降价累计超过 5% 要先审批。</div>
+        <div class="small muted" style="margin-top:6px;line-height:1.6;">对客外发和不可逆动作都在这里等你决定；金额和预计成交日的修改会直接执行并留撤销参数，但降价累计超过 5%、改文字或任务里带粘贴内容时要先审批。</div>
       </div>
       ${drafts.map((c) => `
         <div class="card">
