@@ -444,9 +444,9 @@
         <div class="card" style="margin-top:16px;">
           <div class="data-shell-title" style="margin-bottom:12px;">改代码以后，怎么防止变差</div>
           <div class="ev-steps">
-            <div class="ev-step"><span class="ev-num">1</span><div><strong>录制回放</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">把真实运行里模型说过的话录下来，重放时用录音代替模型，其余链路全部真跑，不花模型费用。86 / 86 次结果一致，故意埋的 3 类回归都能抓到。</div></div></div>
-            <div class="ev-step"><span class="ev-num">2</span><div><strong>两层自动检查（CI）</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">每次推送先跑评测器回放和单元测试；改到 Agent 相关代码时，再用 12 条录像走一遍真实 Worker 和数据库。</div></div></div>
-            <div class="ev-step"><span class="ev-num warm">3</span><div><strong>真的能拦住</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">在单独分支上故意改坏一处，完整检查变红，准确指出 7 处不一致。</div></div></div>
+            <div class="ev-step"><span class="ev-num">1</span><div><strong>录制回放</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">把真实运行里模型说过的话录下来，重放时用录音代替模型，其余链路全部真跑，不花模型费用。296 条录像，295 条结果一致，1 条因录像本身有缺陷排除。</div></div></div>
+            <div class="ev-step"><span class="ev-num">2</span><div><strong>两层自动检查（CI）</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">每次推送先跑评测器回放和单元测试；改到 Agent 相关代码时，再用 42 条录像走一遍真实 Worker 和数据库，并在 5 个时刻强杀进程。</div></div></div>
+            <div class="ev-step"><span class="ev-num warm">3</span><div><strong>真的能拦住</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">在单独分支上故意改坏一处，完整检查变红，准确指出 7 处不一致。另外在本机故意改坏 7 处，全部报红。</div></div></div>
           </div>
         </div>
       </div>
