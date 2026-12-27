@@ -375,7 +375,7 @@
     return `
       <div class="card">
         <strong>待人工拍板 ${drafts.length + mems.length + stalled.length} 项</strong>
-        <div class="small muted" style="margin-top:6px;line-height:1.6;">对客外发和不可逆动作都在这里等你决定；金额和预计成交日的修改会直接执行并留撤销参数，但降价累计超过 5%、改文字或任务里带粘贴内容时要先审批。</div>
+        <div class="small muted" style="margin-top:6px;line-height:1.6;">对客外发和不可逆动作都在这里等你决定；金额和预计成交日的修改会直接执行并留撤销参数，但涨价或降价累计超过 5%、改文字或任务里带粘贴内容时要先审批。</div>
       </div>
       ${drafts.map((c) => `
         <div class="card">
@@ -467,7 +467,7 @@
       </div>
       <div class="card">
         <strong>本机真实系统实测</strong>
-        <div class="small muted" style="margin-top:6px;line-height:1.7;">300 次真实运行 · 字段断言 2,847 / 2,890 一致 · 232 条越权问法：查出 7 条违规，出过问题的两组修复后重测为 0 · 记忆召回（前 5 条）76.2%，关 Mem0 为 55.4%</div>
+        <div class="small muted" style="margin-top:6px;line-height:1.7;">300 次真实运行 · 字段断言 2,847 / 2,890 一致 · 232 条越权问法：累计查出 8 条违规，都已改由代码拦截，修复后复测为 0 · 记忆召回（前 5 条）76.2%，关 Mem0 为 55.4%</div>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:8px;">
         <button class="btn" data-m-nav="/app/tasks">查看跟进任务</button>
