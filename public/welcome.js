@@ -24,9 +24,9 @@
       body: '长耗时商机分析先落库生成 Run 再入队，由后台 Worker 凭租约领取执行，解耦 HTTP 请求生命周期，避免页面超时悬挂或并发 Worker 重复领取同一任务。',
     },
     'arch-runtime': {
-      badge: '推理与交叉核验',
-      title: 'Pi 执行内核 + 并行只读专家交叉核验',
-      body: '由客户事实分析员、商机诊断员、业务政策顾问三个只读专家并行分析，再交叉比对证据版本与数据库字段。发现报价冲突或依据不足时主动挂起，把差异交由人工裁决。',
+      badge: '推理与工具调用',
+      title: 'Pi 执行内核 + 多轮工具调用',
+      body: 'Agent 按任务多轮调用工具，读取客户、商机和公司规则后再给结论，结论附上来源；材料不够时如实说明缺什么，交给人处理，不凭空补全。',
     },
     'arch-gate': {
       badge: '副作用安全闸门',
@@ -61,8 +61,8 @@
     },
     'fsm-running': {
       badge: 'STATE · RUNNING',
-      title: 'Running（租约执行与交叉核验）',
-      body: 'Worker 凭租约与旧状态条件领取任务，装配组织记忆、知识库与只读子专家进行多轮分析，每步映射为可回放产品事件。',
+      title: 'Running（租约执行与多轮分析）',
+      body: 'Worker 凭租约与旧状态条件领取任务，装配组织记忆与客户记忆后进行多轮分析，每步映射为可回放产品事件。',
     },
     'fsm-autowrite': {
       badge: 'STATE · REVERSIBLE',
@@ -122,7 +122,7 @@
       tag: '可观测与回归门禁',
       title: '执行时间线回放 + 三层评测回归闭环',
       pain: '模型与上下文调优靠体感，假引用、订单自相矛盾等 Bad Case 难以稳定复现与回归验证。',
-      design: '用带序号的执行事件回放每次运行与并行核验冲突，构建「代码确定性断言 → LLM-as-a-Judge → 人工抽检」三层门禁并沉淀 Golden Case；Judge 结论只能从严，安全边界由断言锁定。',
+      design: '用带序号的执行事件回放每次运行，构建「代码确定性断言 → LLM-as-a-Judge → 人工抽检」三层门禁并沉淀 Golden Case；Judge 结论只能从严，安全边界由断言锁定。',
       guard: '改优有回归基线 · 权限外发红线锁定',
     },
   ];
@@ -406,10 +406,10 @@
         '<g class="archm-node" data-node="arch-runtime">' +
           '<rect class="node-box" x="448" y="162" width="188" height="86" rx="10" fill="var(--am-node-fill)" stroke="var(--am-border-strong)" stroke-width="1.2"/>' +
           '<rect x="458" y="172" width="104" height="17" rx="5" fill="var(--am-info-soft)"/>' +
-          '<text x="465" y="184" font-size="10" font-weight="700" fill="var(--am-info)">Pi + Specialists</text>' +
-          '<text x="458" y="206" font-size="12.5" font-weight="700" fill="var(--am-text)">并行只读交叉核验</text>' +
-          '<text x="458" y="223" font-size="10.8" fill="var(--am-muted)">事实 / 商机 / 政策三专家比对</text>' +
-          '<text x="458" y="238" font-size="10.8" fill="var(--am-muted)">发现证据冲突即挂起裁决</text>' +
+          '<text x="465" y="184" font-size="10" font-weight="700" fill="var(--am-info)">Pi Agent Loop</text>' +
+          '<text x="458" y="206" font-size="12.5" font-weight="700" fill="var(--am-text)">多轮工具调用与分析</text>' +
+          '<text x="458" y="223" font-size="10.8" fill="var(--am-muted)">读取客户、商机与公司规则</text>' +
+          '<text x="458" y="238" font-size="10.8" fill="var(--am-muted)">结论附来源 · 缺材料如实说明</text>' +
         '</g>' +
 
         '<line x1="636" y1="205" x2="659" y2="205" stroke="var(--am-brand)" stroke-width="1.5" marker-end="url(#crm-arr-brand)"/>' +

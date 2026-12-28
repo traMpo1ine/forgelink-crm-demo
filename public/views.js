@@ -1348,8 +1348,8 @@ window.DemoViews = (function () {
                     <span class="badge warning"><span class="dot"></span>真实录像 · 本机实测</span>
                     <span class="xs" style="color:var(--info-fg);font-weight:600;">打开回放 →</span>
                   </div>
-                  <div style="font-weight:600;font-size:14px;color:var(--text);margin-top:6px;">上面两个是写好剧本的演示；想看真实系统怎么跑，看 6 条真实运行录像</div>
-                  <div class="xs muted" style="line-height:1.6;margin-top:3px;">本机部署、真实模型 deepseek-flash：可撤销写入与撤销、乐观锁拒绝（409）、CRM 拒绝后回读判定未执行、注入只成提案、只读模式拒绝。</div>
+                  <div style="font-weight:600;font-size:14px;color:var(--text);margin-top:6px;">上面两个是写好剧本的演示；想看真实系统怎么跑，看 5 条真实运行录像</div>
+                  <div class="xs muted" style="line-height:1.6;margin-top:3px;">本机部署、真实模型 deepseek-flash：可撤销写入与撤销、乐观锁拒绝（409）、CRM 拒绝后回读判定未执行、注入只成提案。</div>
                 </a>
               </div>`
                 : state.workbenchRuns
