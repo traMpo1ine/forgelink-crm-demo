@@ -456,11 +456,11 @@
             <div class="legend" style="margin:10px 0 14px;">
               <div class="legend-row"><span class="legend-dot" style="background:var(--warning);"></span><span>改之前 · 20 人</span><strong class="tabular">约 16% 请求失败</strong></div>
               <div class="legend-row"><span class="legend-dot" style="background:var(--success);"></span><span>改之后 · 300 人连续 5 分钟，跑两遍</span><strong class="tabular">0 失败</strong></div>
-              <div class="legend-row"><span class="legend-dot" style="background:var(--success);"></span><span>300 人时，多久看到新内容（中位数）</span><strong class="tabular">4.8 秒 → 0.46 秒</strong></div>
+              <div class="legend-row"><span class="legend-dot" style="background:var(--success);"></span><span>另测 300 人 × 120 秒：看到新内容的中位等待</span><strong class="tabular">4.8 秒 → 0.46 秒</strong></div>
             </div>
             <div class="ev-steps">
               <div class="ev-step"><span class="ev-num">1</span><div><strong>报错靠改配置解决</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">登录服务配上连接池，网关调大连接数上限。只改这两处，300 人也不再报错，但仍要等 4.8 秒。</div></div></div>
-              <div class="ev-step"><span class="ev-num warm">2</span><div><strong>变慢靠 SSE 解决</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">页面从每 2 秒重拉一遍，改成跟着事件流更新。95% 的人在 4.3 秒内看到新内容，原来是 8.9 秒。</div></div></div>
+              <div class="ev-step"><span class="ev-num warm">2</span><div><strong>变慢靠 SSE 解决</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">页面从每 2 秒重拉一遍，改成跟着事件流更新。95% 的新内容在 4.3 秒内显示出来，原来是 8.9 秒。</div></div></div>
             </div>
             <div class="xs muted" style="margin-top:8px;line-height:1.6;">压测工具和系统在同一台电脑上。300 人是旁观同一个任务，不是 300 个 Agent 同时运行。</div>
           </div>
@@ -486,7 +486,7 @@
           <div class="ev-steps">
             <div class="ev-step"><span class="ev-num">1</span><div><strong>录制回放</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">把真实运行里模型说过的话录下来，重放时用录音代替模型，其余组件真实运行，不花模型费用。296 条录像，295 条结果一致，1 条因录像本身有缺陷排除。</div></div></div>
             <div class="ev-step"><span class="ev-num">2</span><div><strong>两层自动检查（CI）</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">每次推送先跑评测器回放和单元测试；改到 Agent 相关代码时，再用 42 条录像走一遍真实 Worker 和数据库，并在 5 个时刻强杀进程。</div></div></div>
-            <div class="ev-step"><span class="ev-num warm">3</span><div><strong>真的能拦住</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">在单独分支上故意改坏一处，完整检查变红，准确指出 7 处不一致。另外在本机故意改坏 7 处，首轮抓到 6 处，补一条录像后全部检出。</div></div></div>
+            <div class="ev-step"><span class="ev-num warm">3</span><div><strong>真的能拦住</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">在单独分支上故意改坏一处，完整检查变红：当时的 12 条录像里 7 条报红，都指向同一处改动。另外在本机故意改坏 7 处，首轮抓到 6 处，补一条录像后全部检出。</div></div></div>
           </div>
         </div>
       </div>

@@ -11,13 +11,13 @@
     'arch-channels': {
       badge: '交互与渠道层',
       title: '多端会话入口与可恢复 SSE 事件流',
-      body: '销售在统一收件箱处理多渠道客户会话（经渠道适配器接入），在工作台以按序持久化的 SSE 事件流查看执行步骤、工具调用与提案审批；断网重连按序号补读，绝不因页面刷新重跑任务。',
+      body: '销售在统一收件箱处理多渠道客户会话（经渠道适配器接入）；经理及以上角色在工作台以按序持久化的 SSE 事件流查看执行步骤、工具调用与提案审批；断网重连按序号补读，绝不因页面刷新重跑任务。',
     },
     'arch-ontology': {
       base: true,
       badge: '语义与权限闸门',
       title: '业务本体论口径校验 + 按组织隔离',
-      body: '将 CRM 领域能力封装为强类型工具契约（Zod 入参校验），组织与 Agent 角色由系统在入口绑定，不由模型传入。业务口径类问题走本体论工具：目前只支持少量审核过的问法，没审核过的口径不生成查询计划；工具不接受 SQL 与组织参数，数据访问统一按组织过滤。',
+      body: '将 CRM 领域能力封装为强类型工具契约（Zod 入参校验），组织与 Agent 角色由系统在入口绑定，不由模型传入。业务口径类问题走本体论工具：目前只支持少量审核过的问法；工具不接受 SQL 与组织参数，数据访问统一按组织过滤。',
     },
     'arch-queue': {
       base: true,
@@ -95,7 +95,7 @@
       base: true,
       badge: 'SAFETY · CANCELLED',
       title: 'Cancelled（主管取消）',
-      body: '主管取消任务时，终止后续推理，待批提案一并作废；已完成的写操作可单独撤销。暂停 Agent 只让旧草稿失效、不再继续执行，不会逐条作废待批提案。',
+      body: '排队、运行和等待审批中的任务都可以由主管取消。取消后终止后续推理，待批提案一并作废；已完成的写操作可单独撤销。暂停 Agent 只让旧草稿失效、不再继续执行，不会逐条作废待批提案。',
     },
   };
 
@@ -523,11 +523,11 @@
           '<text x="660" y="65" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-ok)">验收集成</text>' +
         '</g>' +
 
-        /* S2 -> S4 top arc (main readonly) */
-        '<g class="archm-edge" data-paths="main">' +
+        /* S2 -> S4 top arc: read-only runs, and resumed runs after settling */
+        '<g class="archm-edge" data-paths="main approval">' +
           '<path d="M 310 40 C 310 10, 772 10, 772 38" fill="none" stroke="var(--am-ok)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#crm-fsm-ok)"/>' +
           '<rect x="462" y="9" width="160" height="17" rx="8" fill="var(--am-bg)" stroke="var(--am-border)" stroke-width="0.8"/>' +
-          '<text x="542" y="21" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-ok)">纯只读分析完成（直达终态）</text>' +
+          '<text x="542" y="21" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-ok)">只读完成，或续跑后完成</text>' +
         '</g>' +
 
         /* S2 -> S5 (approval) */
@@ -548,13 +548,6 @@
           '<path d="M 562 178 L 562 140 L 372 140 L 372 111" fill="none" stroke="var(--am-warn)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#crm-fsm-warn)"/>' +
           '<rect x="410" y="130" width="144" height="19" rx="8" fill="var(--am-bg)" stroke="var(--am-warn)" stroke-width="0.8"/>' +
           '<text x="482" y="143" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-warn)">写入观察 + resume 续跑</text>' +
-        '</g>' +
-
-        /* S6 -> S4 (approval complete) */
-        '<g class="archm-edge" data-paths="approval">' +
-          '<path d="M 656 212 L 772 212 L 772 111" fill="none" stroke="var(--am-ok)" stroke-width="1.6" marker-end="url(#crm-fsm-ok)"/>' +
-          '<rect x="708" y="152" width="128" height="19" rx="8" fill="var(--am-bg)" stroke="var(--am-border)" stroke-width="0.8"/>' +
-          '<text x="772" y="165" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-ok)">提案全部结算完成</text>' +
         '</g>' +
 
         /* S2 -> S7 (safety conflict, clean left lane) */
