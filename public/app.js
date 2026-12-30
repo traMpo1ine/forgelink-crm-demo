@@ -279,7 +279,7 @@
     const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     state.workbenchRuns.unshift({
       id: 'run-' + Date.now(),
-      agent: state.workbenchAgent,
+      agent: 'CRM Agent',
       prompt: text,
       time,
       steps: [
@@ -770,8 +770,6 @@
     });
 
     // Workbench
-    const wbAgent = document.getElementById('wb-agent');
-    if (wbAgent) wbAgent.onchange = () => { state.workbenchAgent = wbAgent.value; saveState(); };
     document.querySelectorAll('[data-wb-mode]').forEach((el) => {
       el.onclick = () => {
         state.workbenchMode = el.dataset.wbMode;

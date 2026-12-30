@@ -245,7 +245,7 @@
                 .map(
                   (st) => `
                 <details style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:6px;">
-                  <summary class="small" style="font-weight:600;cursor:pointer;">${esc(st.name)} · ${esc(st.status)}</summary>
+                  <summary class="small" style="font-weight:600;cursor:pointer;">${esc(st.name)} · ${esc({ ok: '成功', full: '可回答' }[st.status] || st.status)}</summary>
                   <pre class="small mono" style="white-space:pre-wrap;margin:6px 0 0;">${esc(JSON.stringify(st.detail, null, 2))}</pre>
                 </details>`
                 )
@@ -734,7 +734,7 @@
       if (!text) return;
       state.workbenchRuns.unshift({
         id: 'run-' + Date.now(),
-        agent: state.workbenchAgent,
+        agent: 'CRM Agent',
         prompt: text,
         time: '刚刚',
         steps: [{ name: '1. ontology_check_answerable', status: 'full', detail: { query: text, role: 'ontology_reader' } }],

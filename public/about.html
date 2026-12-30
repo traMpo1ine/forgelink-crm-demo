@@ -41,12 +41,12 @@
 
     <section>
       <h2>系统设计架构全景</h2>
-      <p>将业务交互、受控 Agent Harness、可信数据面与评测回归明确划界：客户记忆仅作参考，数据库始终保持唯一事实真源，对客与高敏操作必须过提案人审。</p>
+      <p>将业务交互、受控执行、可信数据面与评测回归明确划界：客户记忆仅作参考，数据库始终保持唯一事实真源，对客与高敏操作必须过提案人审。</p>
       <div class="diagram-box" id="about-arch-svg"></div>
     </section>
 
     <section>
-      <h2>持久化 Run 与动作提案状态机</h2>
+      <h2>任务与动作提案状态机</h2>
       <p>模型单回合结束只是中间态。异步队列、租约校验、金额与预计成交日带快照可逆写（大幅调价除外）、人审挂起续跑与写回不确定停机共同保证长任务可控收敛。</p>
       <div class="diagram-box" id="about-fsm-svg"></div>
     </section>
@@ -94,7 +94,7 @@
         </li>
         <li>
           <strong>方向调整与暂停</strong>
-          <span>主管调整跟进方向时会生成新版本，并终止旧草稿的继续执行。必要时可暂停某个任务的对客发送，或暂停自建的 Agent；暂停后旧草稿失效，不再继续执行。</span>
+          <span>经理调整跟进方向时会生成新版本，并终止旧草稿的继续执行。必要时可暂停某个任务的对客发送，或暂停自建的 Agent；暂停后旧草稿失效，不再继续执行。</span>
         </li>
         <li>
           <strong>审批防重与并发保护</strong>
@@ -133,7 +133,7 @@
     <footer>ForgeLink CRM · 马民浩 · 基于开源 AI CRM 二次开发 · 项目介绍与静态交互演示（虚构数据）</footer>
   </main>
 
-  <script src="welcome.js?v=20261230c"></script>
+  <script src="welcome.js?v=20261230g"></script>
   <script>
     (function () {
       var KEY = "forgelink-crm_intro_seen_v1";
@@ -145,7 +145,7 @@
         var archBox = document.getElementById("about-arch-svg");
         var fsmBox = document.getElementById("about-fsm-svg");
         if (archBox) archBox.innerHTML = window.CrmArchDiagrams.renderArchSvg();
-        if (fsmBox) fsmBox.innerHTML = window.CrmArchDiagrams.renderFsmSvg();
+        if (fsmBox) fsmBox.innerHTML = window.CrmArchDiagrams.renderFsmSvg().replace("点击任意状态看说明", "");
       }
 
       function currentTheme() {

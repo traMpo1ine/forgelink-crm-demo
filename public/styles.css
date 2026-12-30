@@ -2123,7 +2123,7 @@ tbody tr:hover td { background: var(--bg-weak); }
 .divider-v { width: 1px; height: 18px; background: var(--border); display: inline-block; }
 .table-wrap { overflow-x: auto; }
 /* ---------- 真实运行回放 / 评测报告 ---------- */
-.rp-runs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.rp-runs { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; margin-bottom: 14px; }
 .rp-run { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; font-size: 13px; }
 .rp-run:hover { border-color: var(--border-strong); }
 .rp-run.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--accent-soft); }
@@ -2188,7 +2188,7 @@ tbody tr:hover td { background: var(--bg-weak); }
 .wb-real-card { display: block; margin-top: 12px; padding: 14px 16px; border-radius: var(--radius-md); border: 1px dashed var(--brand-warm);
   background: linear-gradient(135deg, rgba(240, 140, 0, .07), var(--surface) 70%); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
 .wb-real-card:hover { border-style: solid; box-shadow: var(--shadow-sm); }
-.mx-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 128px; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; }
+.mx-row { display: grid; grid-template-columns: 136px minmax(0, 1fr) 128px; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; }
 .mx-label { color: var(--text-sub, var(--text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mx-bar { position: relative; height: 10px; border-radius: 999px; background: var(--bg-soft, var(--elevated)); overflow: visible; }
 .mx-bar > span { display: block; height: 100%; border-radius: 999px; }
@@ -2207,3 +2207,4 @@ tbody tr:hover td { background: var(--bg-weak); }
 .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
 .big-num { font-size: 30px; font-weight: 700; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; color: var(--text); }
 .case-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; background: var(--bg-weak, var(--elevated)); }
+.ai-signal.muted-sig { flex-wrap: wrap; white-space: normal; }

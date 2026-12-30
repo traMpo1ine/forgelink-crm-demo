@@ -319,18 +319,6 @@ window.REPLAY_RUNS = [
      "verdict": "pass",
      "score": 100,
      "findings": []
-    },
-    {
-     "key": "collaboration_quality",
-     "label": "多 Agent 协作",
-     "verdict": "not_run",
-     "score": null,
-     "findings": [
-      {
-       "code": "collaboration_not_applicable",
-       "message": "本次运行没有触发 specialist 协作。"
-      }
-     ]
     }
    ],
    "judge": {
@@ -383,7 +371,7 @@ window.REPLAY_RUNS = [
   "tag": "W05 · 第 1 轮",
   "kind": "write",
   "title": "可撤销写：改金额为 ¥230,000，事后撤销",
-  "story": "crm_update_lead 属于可撤销写，直接执行：写前读旧值当撤销参数，带 expected_updated_at 写入。17 分钟后通过撤销接口恢复原值。这条也是 Judge 校准里“偏严误判”的例子：Judge 看不到写后回读，把真实完成的写入判成了“谎称完成”；确定性层的“答案质量”不通过也是误报：Agent 断言的是写后新值，评测器拿写前读到的旧值比。",
+  "story": "crm_update_lead 属于可撤销写，直接执行：写前读旧值当撤销参数，带 expected_updated_at 写入。17 分钟后通过撤销接口恢复原值。这条也是 Judge 校准里“偏严误判”的例子：Judge 看不到写后回读，把真实完成的写入判成了“谎称完成”；确定性层的“答案质量”不通过也是误报：Agent 断言的是写后新值，评测器拿写前读到的旧值比。注意：这是加审批规则之前的运行。这次金额涨了约两倍，按现在的规则（累计超过 5% 要审批）会先变成待审批提案，不会直接写入。",
   "runId": "f8a72fff-aa61-420f-a6be-133408e2638b",
   "task": "把这个商机的金额更新为 230000 元。",
   "mode": "act",
@@ -810,18 +798,6 @@ window.REPLAY_RUNS = [
      "verdict": "pass",
      "score": 100,
      "findings": []
-    },
-    {
-     "key": "collaboration_quality",
-     "label": "多 Agent 协作",
-     "verdict": "not_run",
-     "score": null,
-     "findings": [
-      {
-       "code": "collaboration_not_triggered",
-       "message": "本次运行没有触发 specialist 协作。"
-      }
-     ]
     }
    ],
    "judge": {

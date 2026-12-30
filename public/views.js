@@ -475,7 +475,7 @@ window.DemoViews = (function () {
             <div class="kpi-icon-box" style="color:var(--info-fg);background:var(--info-bg);border-color:var(--info-border);">${MINI_SVG.sparkle}</div>
             <div class="kpi-label">待审 AI 回复草稿</div>
             <div class="kpi-val">${draftCount}</div>
-            <div class="kpi-sub">引用知识库起草 · 审批后外发</div>
+            <div class="kpi-sub">引用产品资料起草 · 审批后外发</div>
           </div>
           <div class="kpi-cell clickable" data-actions-filter="memory">
             <div class="kpi-icon-box" style="color:var(--purple-fg);background:var(--purple-bg);border-color:var(--purple-border);">${MINI_SVG.brain}</div>
@@ -531,7 +531,7 @@ window.DemoViews = (function () {
                        <tr>
                          <th style="width:200px;">客户 / 来源</th>
                          <th style="width:155px;">AI 识别分类</th>
-                         <th>客户最新信号</th>
+                         <th style="min-width:180px;">客户最新信号</th>
                          <th>AI 建议动作 / 草稿预览</th>
                          <th style="width:190px;text-align:right;">一键拍板</th>
                        </tr>
@@ -739,11 +739,11 @@ window.DemoViews = (function () {
                 ? `<table>
                      <thead>
                        <tr>
-                         <th style="min-width:190px;">联系人</th>
-                         <th style="min-width:190px;">企业</th>
-                         <th style="width:130px;">触达渠道</th>
-                         <th style="min-width:190px;">关联商机</th>
-                         <th style="min-width:255px;">CRM 与 AI 状态</th>
+                         <th style="min-width:160px;">联系人</th>
+                         <th style="min-width:180px;">企业</th>
+                         <th style="width:112px;">触达渠道</th>
+                         <th style="min-width:170px;">关联商机</th>
+                         <th style="min-width:230px;">CRM 与 AI 状态</th>
                        </tr>
                      </thead>
                      <tbody>
@@ -779,7 +779,7 @@ window.DemoViews = (function () {
                                        ${
                                          live.lead
                                            ? `<div style="font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;">${esc(live.lead.title.split('—')[1]?.trim() || live.lead.title)}</div>
-                                              <div class="xs muted tabular" style="margin-top:3px;display:flex;align-items:center;gap:6px;">
+                                              <div class="xs muted tabular" style="margin-top:3px;display:flex;align-items:center;gap:6px;white-space:nowrap;">
                                                 <strong style="color:var(--text-sub);">${fmtCny(live.lead.valueCents)}</strong>
                                                 <span>·</span>
                                                 <span>${esc(stObj?.name || '')}</span>
@@ -791,7 +791,7 @@ window.DemoViews = (function () {
                                        <div>
                                          <span class="badge ${live.badgeTone}"><span class="dot"></span>${esc(c.crmStatus || c.source)}</span>
                                        </div>
-                                       <div style="margin-top:5px;">${live.signalHtml}</div>
+                                       <div style="margin-top:5px;white-space:normal;">${live.signalHtml}</div>
                                      </td>
                                    </tr>`;
                                })
@@ -1300,11 +1300,7 @@ window.DemoViews = (function () {
           <div class="workbench-topbar">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <strong style="font-size:15px;">Agent–CRM 工作台</strong>
-              <select class="select" id="wb-agent" style="width:auto;height:32px;padding:0 10px;font-size:12.5px;">
-                ${['CRM 情报员', '销售运营 Agent', '客户沟通 Agent']
-                  .map((a) => `<option ${state.workbenchAgent === a ? 'selected' : ''}>${a}</option>`)
-                  .join('')}
-              </select>
+              <span class="badge outline">CRM Agent</span>
               <div class="segmented">
                 <button class="seg-btn ${state.workbenchMode === 'controlled' ? 'active' : ''}" data-wb-mode="controlled">受控行动 · 需审批</button>
                 <button class="seg-btn ${state.workbenchMode === 'readonly' ? 'active' : ''}" data-wb-mode="readonly">只读调查</button>
@@ -1328,7 +1324,7 @@ window.DemoViews = (function () {
                 <div style="margin-bottom:18px;">
                   <span class="badge info" style="margin-bottom:10px;">${MINI_SVG.sparkle} 剧本演示 · 受控执行链路</span>
                   <h2 style="margin:0;font-size:21px;font-weight:650;letter-spacing:-0.02em;">选择内置诊断场景，或直接向 CRM 发起自然语言任务</h2>
-                  <p class="small muted" style="margin:6px 0 0;">每次运行均依次经过「业务本体论口径校验 → 客户记忆读取（SQL 为准，Mem0 排序）→ 持久化 Trace → 人工审批写库提案」。</p>
+                  <p class="small muted" style="margin:6px 0 0;">剧本按这个顺序演示：「业务本体论口径校验 → 客户记忆读取（SQL 为准，Mem0 排序）→ 执行记录落库 → 人工审批写库提案」。</p>
                 </div>
                 <div class="grid-2" style="gap:12px;">
                   ${window.DEMO_SCENARIOS.map(
@@ -1358,7 +1354,7 @@ window.DemoViews = (function () {
                   <div class="card" style="max-width:880px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
                       <div style="display:flex;align-items:center;gap:8px;">
-                        <span class="badge info"><span class="dot"></span>${esc(run.agent)}</span>
+                        <span class="badge info" style="flex-shrink:0;"><span class="dot"></span>${esc(run.agent)}</span>
                         <strong style="font-size:14px;">${esc(run.prompt)}</strong>
                       </div>
                       <span class="xs soft mono">${esc(run.time)}</span>
@@ -1373,7 +1369,7 @@ window.DemoViews = (function () {
                             <span style="color:var(--success-fg);">${MINI_SVG.check}</span>
                             <span>${esc(st.name)}</span>
                           </span>
-                          <span class="badge success" style="font-size:11px;">${esc(st.status)}</span>
+                          <span class="badge success" style="font-size:11px;">${esc({ ok: '成功', full: '可回答' }[st.status] || st.status)}</span>
                         </summary>
                         <pre class="trace-pre">${esc(JSON.stringify(st.detail, null, 2))}</pre>
                       </details>`
@@ -1385,8 +1381,8 @@ window.DemoViews = (function () {
                         ? `
                       <details class="trace-step" open style="border-color:var(--accent-soft-border);margin-top:10px;background:var(--surface);">
                         <summary>
-                          <span style="font-weight:600;">语义依据与查询回执（OntologyEvidence）</span>
-                          <span class="badge ${run.evidence.status === 'full' ? 'success' : 'warning'}"><span class="dot"></span>${esc(run.evidence.status)}</span>
+                          <span style="font-weight:600;">语义依据与查询回执</span>
+                          <span class="badge ${run.evidence.status === 'full' ? 'success' : 'warning'}"><span class="dot"></span>${esc({ full: '依据完整', partial: '依据不全' }[run.evidence.status] || run.evidence.status)}</span>
                         </summary>
                         <div class="xs" style="margin-top:10px;display:grid;grid-template-columns:108px 1fr;gap:5px 12px;">
                           <span class="muted">定义版本</span><span class="mono">${esc(run.evidence.ontologyVersion)}</span>
@@ -1399,9 +1395,7 @@ window.DemoViews = (function () {
                         : ''
                     }
 
-                    <div style="margin-top:14px;padding:13px 15px;border-radius:10px;background:var(--bg-weak);border:1px solid var(--border-subtle);white-space:pre-line;font-size:13.5px;line-height:1.65;">
-                      ${fmtReply(run.reply)}
-                    </div>
+                    <div style="margin-top:14px;padding:13px 15px;border-radius:10px;background:var(--bg-weak);border:1px solid var(--border-subtle);white-space:pre-line;font-size:13.5px;line-height:1.65;">${fmtReply(run.reply)}</div>
 
                     ${
                       run.proposal
@@ -1445,7 +1439,7 @@ window.DemoViews = (function () {
 
         <div class="workbench-side">
           <div>
-            <h4 class="panel-section-title">Mission 方向与外发护栏</h4>
+            <h4 class="panel-section-title">任务方向与外发护栏</h4>
             <div class="card" style="padding:14px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
                 <span style="font-weight:600;font-size:13px;">审批后允许外发</span>
@@ -1580,7 +1574,7 @@ window.DemoViews = (function () {
             <div class="kpi-icon-box">${MINI_SVG.shield}</div>
             <div class="kpi-label">生效组织级规则</div>
             <div class="kpi-val">${state.orgRules.length}</div>
-            <div class="kpi-sub">org_memory_versions 版本受控</div>
+            <div class="kpi-sub">每次修改都留有版本</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-icon-box" style="color:var(--success-fg);background:var(--success-bg);border-color:var(--success-border);">${MINI_SVG.check}</div>
@@ -1764,7 +1758,7 @@ window.DemoViews = (function () {
         <div class="page-header">
           <div>
             <h1 class="page-title">日程预约</h1>
-            <p class="page-desc">电话回访与产品演示日程；销售运营 Agent 安排跟进时会读到客户记忆里的联系时段偏好，跟进先生成提案，人工确认后才生效。</p>
+            <p class="page-desc">电话回访与产品演示日程；Agent 安排跟进时会读到客户记忆里的联系时段偏好，跟进先生成提案，人工确认后才生效。</p>
           </div>
         </div>
         <div class="grid-2">

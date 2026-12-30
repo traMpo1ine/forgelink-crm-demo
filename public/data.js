@@ -80,7 +80,7 @@ window.createInitialDemoState = function createInitialDemoState() {
     drawerContactId: null,
     actionsFilter: 'all',
     actionsSearch: '',
-    workbenchAgent: 'CRM 情报员',
+    workbenchAgent: 'CRM Agent',
     workbenchMode: 'controlled',
     outboundPaused: false,
     activeScenarioId: 'ontology-stalled',
@@ -314,7 +314,7 @@ window.createInitialDemoState = function createInitialDemoState() {
         aiDraft: null,
         messages: [
           { id: 'msg-1', type: 'inbound', sender: '孙启航', text: '你好，我们焊装线想上视觉质检，一期预算 35 到 40 万，节拍要求 6 秒一件，想了解交付周期。', time: '10:15' },
-          { id: 'msg-2', type: 'outbound', sender: 'ForgeLink 助手', text: '孙工您好！焊点视觉质检（含光源相机选型、PLC 对接与现场调试）常规交付周期 6–8 周，具体以最新规格书 v3.2 与现场勘察为准。下周二先给您两套选型方案对比可以吗？', time: '10:16', badge: '引用知识库 · 规格书 v3.2' },
+          { id: 'msg-2', type: 'outbound', sender: 'ForgeLink 助手', text: '孙工您好！焊点视觉质检（含光源相机选型、PLC 对接与现场调试）常规交付周期 6–8 周，具体以最新规格书 v3.2 与现场勘察为准。下周二先给您两套选型方案对比可以吗？', time: '10:16', badge: '引用产品资料 · 规格书 v3.2' },
           { id: 'msg-3', type: 'inbound', sender: '孙启航', text: '我想直接和工程师沟通，请不要让机器人继续回复。另外我只有工作日上午 9:30 到 11:30 方便接电话。', time: '10:22' },
           { id: 'msg-4', type: 'handoff', text: '触发人工接管护栏：客户明确要求人工沟通，已自动静默 AI 回复并同步提取客户记忆候选。', time: '10:22' },
           { id: 'msg-5', type: 'note', sender: '系统记忆提示', text: '检测到客户约束：「仅工作日 9:30–11:30 接听电话」「拒绝机器人自动回复」。已加入客户记忆并阻塞自动外发。', time: '10:22' },
@@ -335,7 +335,7 @@ window.createInitialDemoState = function createInitialDemoState() {
         aiDraft: {
           id: 'draft-c4',
           status: 'ready',
-          source: '基于知识库「私有化部署与数据隔离说明 v2」与已确认记忆起草',
+          source: '基于产品资料「私有化部署与数据隔离说明 v2」与已确认记忆起草',
           guardNote: '交付周期 60 天超过 45 天阈值 · 草稿不给交期承诺，转架构师评审',
           body: '梁厂长您好！关于贵司 IT 部要求生产数据不出厂，我们支持私有化部署：设备数据只在厂内服务器采集与存储，外网仅用于远程运维且可按需关闭。整线交期涉及非标部分，我这边先请售前架构师做一次评审，周五 15:00 现场勘察时一并给您确认，避免先给出不准确的承诺。',
         },
@@ -391,7 +391,7 @@ window.createInitialDemoState = function createInitialDemoState() {
         },
         messages: [
           { id: 'msg-51', type: 'inbound', sender: '秦玉', text: '我们两个厂区一共 20 台除尘设备，想把运行数据接到平台上做远程运维，你们的网关怎么部署？', time: '11:30' },
-          { id: 'msg-52', type: 'outbound', sender: 'ForgeLink 助手', text: '您好秦总！工业网关按设备就近部署、通过 4G 或厂内网络上报，具体点位需要先做一次现场网络与点位勘察。您看周四上午方便安排吗？', time: '11:33', badge: '引用知识库 · 工业网关部署手册' },
+          { id: 'msg-52', type: 'outbound', sender: 'ForgeLink 助手', text: '您好秦总！工业网关按设备就近部署、通过 4G 或厂内网络上报，具体点位需要先做一次现场网络与点位勘察。您看周四上午方便安排吗？', time: '11:33', badge: '引用产品资料 · 工业网关部署手册' },
           { id: 'msg-53', type: 'inbound', sender: '秦玉', text: '周四上午可以来厂里看看，麻烦顺便说明一下网关断网后数据怎么补传。', time: '11:42' },
         ],
       },
@@ -429,7 +429,7 @@ window.createInitialDemoState = function createInitialDemoState() {
       { id: 'rule-1', title: '入站消息不等于外发同意', body: '客户首次入站询问或表达转人工意愿时，禁止自动触发营销外发或机器人连续追问，必须经过人工审批或明确同意边界。', source: '系统内置规则', status: 'active' },
       { id: 'rule-2', title: '非标交付超 45 天挂起转人工', body: '非标设备或整线交付周期超过 45 天的商机，Agent 不得自行给出交期承诺，必须挂起并转售前架构师评审。', source: '售前评审规范', status: 'active' },
       { id: 'rule-3', title: '严格遵循客户时间窗口约束', body: '若客户记忆中存在明确联系时段限制（如「仅工作日 9:30–11:30」），所有跟进排期提案不得落在禁区时段内。', source: '客户记忆闭环', status: 'active' },
-      { id: 'rule-4', title: '技术参数必须引用最新规格书', body: '对客回复中出现节拍、精度、检出率等技术参数时，必须引用知识库中最新版本规格书，旧版本或已下架文档一律不得引用。', source: '知识库规范', status: 'active' },
+      { id: 'rule-4', title: '技术参数必须引用最新规格书', body: '对客回复中出现节拍、精度、检出率等技术参数时，必须引用最新版本规格书，旧版本或已下架文档一律不得引用。', source: '技术资料规范', status: 'active' },
     ],
   };
 };
@@ -437,11 +437,11 @@ window.createInitialDemoState = function createInitialDemoState() {
 window.DEMO_SCENARIOS = [
   {
     id: 'ontology-stalled',
-    tag: 'Ontology 语义层',
+    tag: '业务语义层',
     title: '本体论查询：核对高价值停滞商机并生成跟进方案',
     desc: '先校验「高价值停滞商机」指标口径，再联查客户记忆，生成待你批准的跟进任务提案。',
     prompt: '基于业务本体论核对高价值停滞商机与客户记忆，生成可执行跟进方案（先校验口径再读取）。',
-    agent: '销售运营 Agent',
+    agent: 'CRM Agent',
     steps: [
       {
         name: '1. ontology_search_terms · 匹配语义口径',
@@ -485,7 +485,7 @@ window.DEMO_SCENARIOS = [
     title: '客户记忆闭环：准备孙启航回访建议（含约束冲突检查）',
     desc: '读取已确认联系禁忌与预算约束，识别待审核候选记忆，拦截违规自动外发。',
     prompt: '查看孙启航的客户记忆与最近会话，起草一份不触犯偏好的回访计划。',
-    agent: '客户沟通 Agent',
+    agent: 'CRM Agent',
     steps: [
       {
         name: '1. memory_retrieve · 读取客户画像与约束',
