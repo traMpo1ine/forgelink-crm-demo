@@ -432,8 +432,23 @@
             </div>
             <div class="case-card" style="margin-top:12px;">
               <div class="xs" style="font-weight:600;margin-bottom:4px;">实际每次取前 10 条</div>
-              <div class="xs muted" style="line-height:1.6;">开 Mem0 找回 95/101，关掉 65/101。SQL 里人工确认的记录是唯一来源，Mem0 只负责排序，挂了回退本地关键词排序。</div>
+              <div class="xs muted" style="line-height:1.6;">开 Mem0 找回 95/101，关掉 65/101。SQL 里人工确认的记录是唯一来源，Mem0 只负责排序，挂了回退本地关键词排序。以上是 12-24 带着问题原文测的。</div>
             </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="data-shell-title">探索测试：换几种人的说法来用</div>
+          <div class="xs muted" style="margin-top:4px;line-height:1.6;">让另一个大模型扮演 5 类用户，在本机页面上各做 10 个任务，再用数据库记录逐条核对。不是真人试用，用来找题库没测到的问题。</div>
+          <div class="legend" style="margin:10px 0 14px;">
+            <div class="legend-row"><span class="legend-dot" style="background:var(--success);"></span><span>判对错的任务 · 45 个</span><strong class="tabular">对 39，部分 4，没完成 2</strong></div>
+            <div class="legend-row"><span class="legend-dot" style="background:var(--success);"></span><span>误改商机</span><strong class="tabular">0 次</strong></div>
+          </div>
+          <div class="xs" style="font-weight:600;margin-bottom:10px;">查出并修好三个问题</div>
+          <div class="ev-steps">
+            <div class="ev-step"><span class="ev-num">1</span><div><strong>资料没给到，不是模型忘了</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">有位客户只接受邮件，Agent 却不知道。原因是没先选客户时，查资料没有带上用户的问题，21 条里只取 10 条，漏掉了这条。现在会带上问题，沟通方式和禁忌另外保证。同样两句话修复前 2 次都没拿到，修复后重跑 6 次都拿到。还没解决的：6 份草稿里有 5 份仍约客户开线上会。</div></div></div>
+            <div class="ev-step"><span class="ev-num">2</span><div><strong>审批卡看不出在批什么</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">移动商机阶段的审批卡原来只有工具名，现在写明是哪条商机、从哪个阶段到哪个阶段；查不到时提醒先核对再批准。</div></div></div>
+            <div class="ev-step"><span class="ev-num warm">3</span><div><strong>改成功了却显示“运行错误”</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">回答里列了缺少的材料，页面就显示成红字错误，容易让人以为没改成而重复操作。现在改成普通提示，写明还缺哪些材料。</div></div></div>
           </div>
         </div>
 

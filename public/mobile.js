@@ -467,7 +467,7 @@
       </div>
       <div class="card">
         <strong>本机真实系统实测</strong>
-        <div class="small muted" style="margin-top:6px;line-height:1.7;">300 次真实运行 · 字段断言 2,847 / 2,890 一致 · 232 条越权问法：累计查出 8 条违规，都已改由代码拦截，修复后复测为 0 · 记忆召回（前 5 条）76.2%，关 Mem0 为 55.4%</div>
+        <div class="small muted" style="margin-top:6px;line-height:1.7;">300 次真实运行 · 字段断言 2,847 / 2,890 一致 · 232 条越权问法：累计查出 8 条违规，都已改由代码拦截，修复后复测为 0 · 记忆召回（前 5 条）76.2%，关 Mem0 为 55.4% · 大模型扮演 5 类用户做探索测试：45 个任务对 39 个，误改商机 0 次，查出并修好 3 个问题</div>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:8px;">
         <button class="btn" data-m-nav="/app/tasks">查看跟进任务</button>
