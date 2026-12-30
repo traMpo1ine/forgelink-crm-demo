@@ -1,7 +1,7 @@
 'use strict';
 
 (function () {
-  const STORAGE_KEY = 'forgelink_crm_demo_v5';
+  const STORAGE_KEY = 'forgelink_crm_demo_v6';
 
   const ICONS = {
     inbox: '<path d="M4 13V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7M4 13l3.5 5h9L20 13M4 13h4l2 2h4l2-2h4"/>',
@@ -228,7 +228,7 @@
           <p class="small muted" style="margin:6px 0 12px;">点击场景运行本体论口径校验或客户记忆闭环，也可在下方输入指令。</p>
           <div style="display:flex;flex-direction:column;gap:8px;">
             ${window.DEMO_SCENARIOS.map(
-              (sc) => `<button class="btn" style="justify-content:flex-start;" data-m-scenario="${sc.id}">${svg('play', 14)}<span>${esc(sc.title)}</span></button>`
+              (sc) => `<button class="btn" style="justify-content:flex-start;text-align:left;" data-m-scenario="${sc.id}">${svg('play', 14)}<span>${esc(sc.title)}</span></button>`
             ).join('')}
           </div>
         </div>`
@@ -582,10 +582,10 @@
     document.getElementById('mobile-app').innerHTML = `
       <header class="m-header">
         <div class="m-header-left">
-          <span style="width:26px;height:26px;border-radius:7px;background:#171513;display:grid;place-items:center;flex-shrink:0;">
-            <svg width="15" height="15" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f08c00"/></svg>
+          <span style="width:26px;height:26px;border-radius:7px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);display:grid;place-items:center;flex-shrink:0;">
+            <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><path d="M8.5 10.5h15"/><path d="M11.5 16h9"/><path d="M14.5 21.5h3"/></g></svg>
           </span>
-          <span class="m-title">${esc(titles[route] || 'ForgeLink CRM')}</span>
+          <span class="m-title">${esc(titles[route] || '销售 AI 工作台')}</span>
         </div>
         <div class="m-header-right">
           <button class="btn sm" id="m-open-arch" type="button">${svg('file', 13)}<span>架构</span></button>

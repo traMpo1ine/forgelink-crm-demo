@@ -1,6 +1,6 @@
 'use strict';
 
-/* ForgeLink CRM 静态演示数据（工业制造 ToB 大客户销售）。
+/* 销售 AI 工作台 静态演示数据（工业制造 ToB 大客户销售）。
    人物、公司、金额都是虚构的演示数据；“真实运行（本机实测）”分组里的回放与评测数字来自本机真实系统。 */
 
 window.DEMO_NAV_GROUPS = [
@@ -314,7 +314,7 @@ window.createInitialDemoState = function createInitialDemoState() {
         aiDraft: null,
         messages: [
           { id: 'msg-1', type: 'inbound', sender: '孙启航', text: '你好，我们焊装线想上视觉质检，一期预算 35 到 40 万，节拍要求 6 秒一件，想了解交付周期。', time: '10:15' },
-          { id: 'msg-2', type: 'outbound', sender: 'ForgeLink 助手', text: '孙工您好！焊点视觉质检（含光源相机选型、PLC 对接与现场调试）常规交付周期 6–8 周，具体以最新规格书 v3.2 与现场勘察为准。下周二先给您两套选型方案对比可以吗？', time: '10:16', badge: '引用产品资料 · 规格书 v3.2' },
+          { id: 'msg-2', type: 'outbound', sender: '销售助手', text: '孙工您好！焊点视觉质检（含光源相机选型、PLC 对接与现场调试）常规交付周期 6–8 周，具体以最新规格书 v3.2 与现场勘察为准。下周二先给您两套选型方案对比可以吗？', time: '10:16', badge: '引用产品资料 · 规格书 v3.2' },
           { id: 'msg-3', type: 'inbound', sender: '孙启航', text: '我想直接和工程师沟通，请不要让机器人继续回复。另外我只有工作日上午 9:30 到 11:30 方便接电话。', time: '10:22' },
           { id: 'msg-4', type: 'handoff', text: '触发人工接管护栏：客户明确要求人工沟通，已自动静默 AI 回复并同步提取客户记忆候选。', time: '10:22' },
           { id: 'msg-5', type: 'note', sender: '系统记忆提示', text: '检测到客户约束：「仅工作日 9:30–11:30 接听电话」「拒绝机器人自动回复」。已加入客户记忆并阻塞自动外发。', time: '10:22' },
@@ -366,7 +366,7 @@ window.createInitialDemoState = function createInitialDemoState() {
         },
         messages: [
           { id: 'msg-21', type: 'inbound', sender: '邓雅琳', text: 'MES 数据采集方案整体方向没问题，我们采购审批大概需要 5 个工作日。', time: '13:58' },
-          { id: 'msg-22', type: 'outbound', sender: 'ForgeLink 助手', text: '收到邓总，考虑到 5 个工作日的采购审批周期，我这边先为您整理技术协议与验收标准附件，由客户经理确认后发送。', time: '14:00', badge: '读取已确认记忆 · OEE 采集覆盖率' },
+          { id: 'msg-22', type: 'outbound', sender: '销售助手', text: '收到邓总，考虑到 5 个工作日的采购审批周期，我这边先为您整理技术协议与验收标准附件，由客户经理确认后发送。', time: '14:00', badge: '读取已确认记忆 · OEE 采集覆盖率' },
           { id: 'msg-23', type: 'inbound', sender: '邓雅琳', text: '好的，麻烦把技术协议和验收标准也一并发我，我同步给采购预审。', time: '14:05' },
         ],
       },
@@ -391,7 +391,7 @@ window.createInitialDemoState = function createInitialDemoState() {
         },
         messages: [
           { id: 'msg-51', type: 'inbound', sender: '秦玉', text: '我们两个厂区一共 20 台除尘设备，想把运行数据接到平台上做远程运维，你们的网关怎么部署？', time: '11:30' },
-          { id: 'msg-52', type: 'outbound', sender: 'ForgeLink 助手', text: '您好秦总！工业网关按设备就近部署、通过 4G 或厂内网络上报，具体点位需要先做一次现场网络与点位勘察。您看周四上午方便安排吗？', time: '11:33', badge: '引用产品资料 · 工业网关部署手册' },
+          { id: 'msg-52', type: 'outbound', sender: '销售助手', text: '您好秦总！工业网关按设备就近部署、通过 4G 或厂内网络上报，具体点位需要先做一次现场网络与点位勘察。您看周四上午方便安排吗？', time: '11:33', badge: '引用产品资料 · 工业网关部署手册' },
           { id: 'msg-53', type: 'inbound', sender: '秦玉', text: '周四上午可以来厂里看看，麻烦顺便说明一下网关断网后数据怎么补传。', time: '11:42' },
         ],
       },
@@ -410,7 +410,7 @@ window.createInitialDemoState = function createInitialDemoState() {
         aiDraft: null,
         messages: [
           { id: 'msg-41', type: 'inbound', sender: '何嘉宁', text: 'WMS 的接口文档我已经转给信息科了，周四给你反馈对接排期。', time: '11-16 11:20' },
-          { id: 'msg-42', type: 'outbound', sender: 'ForgeLink 助手', text: '好的何科长！已为您登记周四跟进提醒，接口联调有问题随时联系我们。', time: '11-16 11:21' },
+          { id: 'msg-42', type: 'outbound', sender: '销售助手', text: '好的何科长！已为您登记周四跟进提醒，接口联调有问题随时联系我们。', time: '11-16 11:21' },
         ],
       },
     ],

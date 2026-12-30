@@ -1,4 +1,4 @@
-/* ForgeLink CRM project intro — tokens aligned with the demo workbench */
+/* Project intro — tokens aligned with the demo workbench */
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --bg: #f7f8fa;
@@ -7,10 +7,12 @@
   --text: #1d1d1f;
   --text-muted: #6e6e73;
   --border: #e5e7eb;
-  --accent: #1e4fa3;
+  --primary: #18181b;
+  --primary-hover: #333338;
+  --primary-fg: #ffffff;
+  --accent: #1f5fa6;
   --accent-fg: #ffffff;
-  --brand: #4f86d6;
-  --brand-ink: #0f1e36;
+  --brand-ink: #18181b;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   --radius: 16px;
 }
@@ -21,8 +23,12 @@
   --text: #f4f4f5;
   --text-muted: #a1a1aa;
   --border: #27272a;
-  --accent: #8bb4ff;
+  --primary: #f4f4f5;
+  --primary-hover: #d9d9dd;
+  --primary-fg: #111113;
+  --accent: #8ab8ee;
   --accent-fg: #0b1528;
+  --brand-ink: #222226;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 * { box-sizing: border-box; }
@@ -62,12 +68,14 @@ a { color: inherit; }
   font-weight: 650;
   font-size: 15px;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 .brand-mark {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: var(--brand-ink);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -86,11 +94,12 @@ a { color: inherit; }
   text-decoration: none;
   cursor: pointer;
   line-height: 1.2;
+  white-space: nowrap;
 }
 .btn.primary {
-  background: var(--accent);
-  color: var(--accent-fg);
-  border-color: var(--accent);
+  background: var(--primary);
+  color: var(--primary-fg);
+  border-color: var(--primary);
 }
 .btn.ghost { background: transparent; }
 .hero { padding: 56px 0 28px; }
@@ -98,7 +107,7 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--brand);
+  color: var(--accent);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -153,11 +162,11 @@ section p { margin: 0 0 12px; color: var(--text); }
   margin: 12px 0 48px;
   padding: 28px;
   background: var(--brand-ink);
-  color: #f6efe9;
+  color: #f4f4f5;
   border-radius: 20px;
 }
 .cta h2 { color: #fff; margin-bottom: 8px; }
-.cta p { color: rgba(246, 239, 233, 0.78); margin-bottom: 18px; }
+.cta p { color: rgba(244, 244, 245, 0.78); margin-bottom: 18px; }
 .diagram-box {
   margin-top: 14px;
   padding: 14px;
@@ -181,9 +190,9 @@ section p { margin: 0 0 12px; color: var(--text); }
   --am-muted: var(--text-muted);
   --am-border: var(--border);
   --am-border-strong: #c8cbd0;
-  --am-brand: #1e4fa3;
-  --am-brand-soft: rgba(30, 79, 163, 0.12);
-  --am-brand-ring: rgba(30, 79, 163, 0.42);
+  --am-brand: #1f5fa6;
+  --am-brand-soft: rgba(31, 95, 166, 0.12);
+  --am-brand-ring: rgba(31, 95, 166, 0.42);
   --am-info: #3f6382;
   --am-info-soft: rgba(80, 110, 138, 0.11);
   --am-ok: #3e6b44;
@@ -198,9 +207,9 @@ section p { margin: 0 0 12px; color: var(--text); }
 }
 [data-theme="dark"] {
   --am-border-strong: #3f3f46;
-  --am-brand: #8bb4ff;
-  --am-brand-soft: rgba(139, 180, 255, 0.16);
-  --am-brand-ring: rgba(139, 180, 255, 0.5);
+  --am-brand: #8ab8ee;
+  --am-brand-soft: rgba(138, 184, 238, 0.16);
+  --am-brand-ring: rgba(138, 184, 238, 0.5);
   --am-info: #93b8d9;
   --am-info-soft: rgba(80, 110, 138, 0.24);
   --am-ok: #93c497;
@@ -213,8 +222,8 @@ section p { margin: 0 0 12px; color: var(--text); }
   --am-plane-fill: #141417;
   --am-line: #71717a;
 }
-.cta .btn { background: #fff; color: var(--brand-ink); border-color: #fff; }
-.cta .btn.ghost { background: transparent; color: #f6efe9; border-color: rgba(246,239,233,0.28); }
+.cta .btn { background: #fff; color: #18181b; border-color: #fff; }
+.cta .btn.ghost { background: transparent; color: #f4f4f5; border-color: rgba(244,244,245,0.28); }
 .cta-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 footer {
   padding: 0 0 48px;
@@ -224,6 +233,9 @@ footer {
 @media (max-width: 720px) {
   .cards { grid-template-columns: 1fr; }
   .hero { padding-top: 36px; }
-  .nav-inner { padding: 12px 16px; }
+  .nav-inner { padding: 12px 16px; gap: 8px; }
+  .nav .brand { gap: 8px; font-size: 14px; }
+  .nav-actions { gap: 5px; flex-wrap: nowrap; }
+  .nav-actions .btn { padding: 7px 9px; font-size: 12px; }
   .wrap { padding: 0 16px; }
 }

@@ -9,18 +9,23 @@
   --text: #18181b;
   --text-muted: #71717a;
   --border: #e4e4e7;
+  --primary: #18181b;
+  --primary-hover: #333338;
+  --primary-fg: #ffffff;
   --accent: #1f5fa6;
+  --accent-soft: #eaf1fa;
+  --accent-soft-border: rgba(31, 95, 166, 0.22);
   --accent-fg: #ffffff;
   --brand-warm: #d79376;
 
-  --success-bg: rgba(34, 139, 84, 0.10);
-  --success-fg: #1e6f43;
-  --warning-bg: rgba(180, 105, 14, 0.11);
-  --warning-fg: #92540a;
-  --error-bg: rgba(185, 56, 42, 0.11);
-  --error-fg: #9f2d20;
-  --info-bg: rgba(59, 102, 145, 0.11);
-  --info-fg: #2c5278;
+  --success-bg: #ecfdf3;
+  --success-fg: #0b6e3a;
+  --warning-bg: #fff5eb;
+  --warning-fg: #b54708;
+  --error-bg: #fef2f2;
+  --error-fg: #b91c1c;
+  --info-bg: #eaf1fa;
+  --info-fg: #184c86;
 }
 
 [data-theme="dark"] {
@@ -31,7 +36,12 @@
   --text: #f4f4f5;
   --text-muted: #a1a1aa;
   --border: #27272a;
-  --accent: #4a86d4;
+  --primary: #f4f4f5;
+  --primary-hover: #d9d9dd;
+  --primary-fg: #111113;
+  --accent: #67a0e6;
+  --accent-soft: rgba(74, 134, 212, 0.16);
+  --accent-soft-border: rgba(103, 160, 230, 0.34);
   --accent-fg: #ffffff;
 
   --success-bg: rgba(34, 139, 84, 0.22);
@@ -172,13 +182,14 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
+  color: var(--text);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
 }
 .btn:active { transform: scale(0.98); }
-.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); white-space: nowrap; flex-shrink: 0; }
 .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
 .btn.ghost { background: transparent; border-color: transparent; }
 
@@ -199,6 +210,8 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   font-weight: 500;
   background: var(--elevated);
   color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .badge.success { background: var(--success-bg); color: var(--success-fg); }
 .badge.warning { background: var(--warning-bg); color: var(--warning-fg); }
@@ -249,7 +262,7 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   white-space: nowrap;
   cursor: pointer;
 }
-.pill.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-soft-border); font-weight: 600; }
 
 /* Mobile Inbox */
 .conv-card {
@@ -309,7 +322,7 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   font-size: 14px;
   line-height: 1.5;
 }
-.msg.outbound .bubble { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.msg.outbound .bubble { background: var(--accent-soft); color: var(--text); border-color: var(--accent-soft-border); }
 .msg.note .bubble { background: var(--warning-bg); border-color: rgba(156, 99, 33, 0.25); }
 .msg-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
 
@@ -361,8 +374,8 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   bottom: 74px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--primary);
+  color: var(--primary-fg);
   padding: 8px 14px;
   border-radius: 999px;
   font-size: 12.5px;
@@ -440,7 +453,7 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
 .kpi-val { font-size: 18px; font-weight: 700; margin: 4px 0; }
 .badge.outline { background: transparent; border: 1px solid var(--border); }
 .pill-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
-.pill-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.pill-btn.active { background: var(--accent-soft); border-color: var(--accent-soft-border); color: var(--accent); font-weight: 600; }
 .panel-section-title { font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 10px 0 4px; }
 .divider-v { display: none; }
 .table-wrap { overflow-x: auto; }
@@ -479,7 +492,8 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
 .tabular { font-variant-numeric: tabular-nums; }
 .ev-steps { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .ev-step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
-.ev-num { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--elevated); }
+.ev-num { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+.ev-num.warm { background: rgba(240, 140, 0, .12); color: var(--brand-warm); }
 .stack-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--elevated); margin: 10px 0; }
 .stack-bar > span { display: block; height: 100%; }
 .legend { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }

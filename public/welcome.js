@@ -156,10 +156,10 @@
       '  --am-border-strong: #c8cbd0;',
       '  --am-primary-bg: #1d1d1f;',
       '  --am-primary-fg: #ffffff;',
-      '  --am-brand: #1e4fa3;',
+      '  --am-brand: #1f5fa6;',
       '  --am-brand-warm: #4f86d6;',
-      '  --am-brand-soft: rgba(30, 79, 163, 0.12);',
-      '  --am-brand-ring: rgba(30, 79, 163, 0.42);',
+      '  --am-brand-soft: rgba(31, 95, 166, 0.12);',
+      '  --am-brand-ring: rgba(31, 95, 166, 0.42);',
       '  --am-info: #375a78;',
       '  --am-info-soft: rgba(80, 110, 138, 0.12);',
       '  --am-ok: #35633b;',
@@ -182,10 +182,10 @@
       '  --am-border-strong: #45454e;',
       '  --am-primary-bg: #f4f4f5;',
       '  --am-primary-fg: #111113;',
-      '  --am-brand: #8bb4ff;',
+      '  --am-brand: #8ab8ee;',
       '  --am-brand-warm: #4f86d6;',
-      '  --am-brand-soft: rgba(139, 180, 255, 0.16);',
-      '  --am-brand-ring: rgba(139, 180, 255, 0.5);',
+      '  --am-brand-soft: rgba(138, 184, 238, 0.16);',
+      '  --am-brand-ring: rgba(138, 184, 238, 0.5);',
       '  --am-info: #93b8d9;',
       '  --am-info-soft: rgba(80, 110, 138, 0.24);',
       '  --am-ok: #93c497;',
@@ -217,14 +217,12 @@
       '.archm-head {',
       '  padding: 18px 22px 14px; border-bottom: 1px solid var(--am-border);',
       '  display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;',
-      '  background: linear-gradient(180deg, var(--am-brand-soft) 0%, transparent 100%);',
       '  flex-shrink: 0;',
       '}',
       '.archm-head-left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }',
       '.archm-logo {',
-      '  width: 40px; height: 40px; border-radius: 11px; background: #0f1e36;',
+      '  width: 40px; height: 40px; border-radius: 11px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);',
       '  display: grid; place-items: center; flex-shrink: 0; margin-top: 1px;',
-      '  box-shadow: inset 0 0 0 1px rgba(215, 147, 118, 0.25);',
       '}',
       '.archm-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }',
       '.archm-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }',
@@ -352,7 +350,7 @@
 
   function renderArchSvg() {
     return (
-      '<svg class="archm-svg" viewBox="0 0 880 492" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ForgeLink CRM 系统设计架构图">' +
+      '<svg class="archm-svg" viewBox="0 0 880 492" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="销售 AI 工作台 系统设计架构图">' +
         '<defs>' +
           '<marker id="crm-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">' +
             '<path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--am-line)"/>' +
@@ -491,7 +489,7 @@
 
   function renderFsmSvg() {
     return (
-      '<svg class="archm-svg" viewBox="0 0 880 446" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ForgeLink CRM 持久化 Run 与动作提案状态机">' +
+      '<svg class="archm-svg" viewBox="0 0 880 446" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="销售 AI 工作台 持久化 Run 与动作提案状态机">' +
         '<defs>' +
           '<marker id="crm-fsm-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">' +
             '<path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--am-ok)"/>' +
@@ -747,11 +745,11 @@
           '<header class="archm-head">' +
             '<div class="archm-head-left">' +
               '<div class="archm-logo" aria-hidden="true">' +
-                '<svg width="22" height="22" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f08c00"/></svg>' +
+                '<svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><path d="M8.5 10.5h15"/><path d="M11.5 16h9"/><path d="M14.5 21.5h3"/></g></svg>' +
               '</div>' +
               '<div>' +
                 '<div class="archm-title-row">' +
-                  '<h2 class="archm-title" id="archm-title">ForgeLink CRM · 设计架构导览</h2>' +
+                  '<h2 class="archm-title" id="archm-title">销售 AI 工作台 · 设计架构导览</h2>' +
                   '<span class="archm-kicker">基于开源 AI CRM 二次开发</span>' +
                 '</div>' +
                 '<p class="archm-sub">以「数据库权威事实 + 分层记忆 + 业务本体论」约束 Agent 推理，通过异步状态机与分级动作提案守住对客与改库边界。整体架构来自开源底座，本人负责评测与可靠性改造。</p>' +

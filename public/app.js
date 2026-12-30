@@ -1,7 +1,7 @@
 'use strict';
 
 (function () {
-  const STORAGE_KEY = 'forgelink_crm_demo_v5';
+  const STORAGE_KEY = 'forgelink_crm_demo_v6';
 
   const ICONS = {
     gauge: '<circle cx="12" cy="13" r="8"/><path d="M12 13l3.5-3.5M8.5 17h7"/>',
@@ -359,9 +359,9 @@
             <div class="sidebar-header">
               <div class="brand" data-nav="/app">
                 <div class="brand-mark">
-                  <svg width="16" height="16" viewBox="0 0 216 216"><g fill="#8bb4ff"><rect x="44" y="40" width="120" height="30" rx="7"/><rect x="44" y="40" width="30" height="136" rx="7"/><rect x="44" y="93" width="84" height="30" rx="7"/></g><circle cx="152" cy="152" r="24" fill="#f08c00"/></svg>
+                  <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><path d="M8.5 10.5h15"/><path d="M11.5 16h9"/><path d="M14.5 21.5h3"/></g></svg>
                 </div>
-                <span class="brand-text">ForgeLink CRM</span>
+                <span class="brand-text">销售 AI 工作台</span>
               </div>
               <div class="sidebar-head-actions">
                 <button class="sidebar-icon-btn theme-btn-desktop" data-action="toggle-theme" title="${state.theme === 'dark' ? '切换浅色模式' : '切换深色模式'}">
@@ -409,7 +409,7 @@
               <div class="workspace-card" data-nav="/app/settings" title="演示工作区">
                 <div class="workspace-avatar">马</div>
                 <div class="workspace-card-info">
-                  <div class="workspace-card-name">ForgeLink 演示工作区</div>
+                  <div class="workspace-card-name">演示工作区</div>
                   <div class="workspace-card-sub">马民浩 · 基于开源 AI CRM</div>
                 </div>
               </div>

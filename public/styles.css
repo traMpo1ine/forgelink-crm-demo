@@ -26,7 +26,12 @@
   --border-subtle: #eff1f5;
   --border-strong: #cdd2dc;
 
-  /* Primary Accent — Electric Cobalt (Restrained single-CTA & active states) */
+  /* Solid primary buttons: black on light, white on dark (matches the logo) */
+  --primary: #18181b;
+  --primary-hover: #333338;
+  --primary-fg: #ffffff;
+
+  /* The one accent blue: links, selected states, badges, charts */
   --accent: #1f5fa6;
   --accent-hover: #184c86;
   --accent-fg: #ffffff;
@@ -91,6 +96,10 @@
   --border: #222837;
   --border-subtle: #1b202d;
   --border-strong: #323b50;
+
+  --primary: #f4f4f5;
+  --primary-hover: #d9d9dd;
+  --primary-fg: #111113;
 
   --accent: #4a86d4;
   --accent-hover: #67a0e6;
@@ -293,8 +302,8 @@ a { color: inherit; text-decoration: none; }
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: #0f1e36;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(14, 18, 27, 0.16);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -492,7 +501,7 @@ a { color: inherit; text-decoration: none; }
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #1f5fa6 0%, #5b7bff 100%);
+  background: var(--accent);
   color: #fff;
   font-weight: 700;
   font-size: 12.5px;
@@ -718,13 +727,13 @@ a { color: inherit; text-decoration: none; }
 .btn:active:not(:disabled) { transform: scale(0.985); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn.primary {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--primary);
+  color: var(--primary-fg);
   border-color: transparent;
-  box-shadow: 0 1px 2px rgba(31, 95, 166, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: var(--shadow-xs);
 }
 .btn.primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--primary-hover);
   border-color: transparent;
 }
 .btn.success-solid {
@@ -2116,7 +2125,7 @@ tbody tr:hover td { background: var(--bg-weak); }
   .demobar-text-long { display: none; }
 }
 
-/* ---------- ForgeLink：真实运行回放 / 评测与安全 ---------- */
+/* ---------- 真实运行回放 / 评测与安全 ---------- */
 .pill-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-sub, var(--text)); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; cursor: pointer; font: inherit; font-size: 12.5px; }
 .pill-btn:hover { border-color: var(--border-strong); }
 .pill-btn.active { background: var(--accent-soft); border-color: var(--accent-soft-border, var(--accent)); color: var(--accent); font-weight: 600; }
@@ -2154,13 +2163,13 @@ tbody tr:hover td { background: var(--bg-weak); }
 
 .rp-table td:first-child, .rp-table th:first-child { white-space: nowrap; }
 
-/* ---------- ForgeLink：工业商机字段 ---------- */
+/* ---------- 工业商机字段 ---------- */
 .ind-facts { margin: 2px 0 10px; }
 .ind-scope { margin-bottom: 6px; }
 .ind-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .ind-chips .badge { font-size: 11px; padding: 1px 7px; }
 
-/* ---------- ForgeLink：首页首屏 · 最近一次真实运行 ---------- */
+/* ---------- 首页首屏 · 最近一次真实运行 ---------- */
 .real-hero { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr); gap: 0; margin-bottom: 18px;
   border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-xs); }
 .real-hero-main { padding: 20px 22px; background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 62%); border-right: 1px solid var(--border); }
@@ -2184,7 +2193,7 @@ tbody tr:hover td { background: var(--bg-weak); }
 .real-stat-val { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; color: var(--text); }
 @media (max-width: 1100px) { .real-hero { grid-template-columns: 1fr; } .real-hero-main { border-right: 0; border-bottom: 1px solid var(--border); } }
 
-/* ---------- ForgeLink：工作台真实录像卡 / 指标图 / 评测页 ---------- */
+/* ---------- 工作台真实录像卡 / 指标图 / 评测页 ---------- */
 .wb-real-card { display: block; margin-top: 12px; padding: 14px 16px; border-radius: var(--radius-md); border: 1px dashed var(--brand-warm);
   background: linear-gradient(135deg, rgba(240, 140, 0, .07), var(--surface) 70%); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
 .wb-real-card:hover { border-style: solid; box-shadow: var(--shadow-sm); }
