@@ -11,14 +11,16 @@
     'arch-channels': {
       badge: '交互与渠道层',
       title: '多端会话入口与可恢复 SSE 事件流',
-      body: '销售在统一收件箱处理多渠道客户会话（经渠道适配器接入），在工作台以按序持久化的 SSE 事件流查看思考、工具调用与提案审批；断网重连按序号补读，绝不因页面刷新重跑任务。',
+      body: '销售在统一收件箱处理多渠道客户会话（经渠道适配器接入），在工作台以按序持久化的 SSE 事件流查看执行步骤、工具调用与提案审批；断网重连按序号补读，绝不因页面刷新重跑任务。',
     },
     'arch-ontology': {
+      base: true,
       badge: '语义与权限闸门',
-      title: '业务本体论口径校验 + 租户只读隔离',
-      body: '将 CRM 领域能力封装为强类型工具契约（Zod 入参校验），组织与 Agent 角色由系统在入口绑定，不由模型传入。业务口径类问题走本体论工具：只有认证过口径才生成查询计划，工具不接受 SQL 与组织参数；底层按组织做行级安全隔离。',
+      title: '业务本体论口径校验 + 按组织隔离',
+      body: '将 CRM 领域能力封装为强类型工具契约（Zod 入参校验），组织与 Agent 角色由系统在入口绑定，不由模型传入。业务口径类问题走本体论工具：目前只支持少量审核过的问法，没审核过的口径不生成查询计划；工具不接受 SQL 与组织参数，数据访问统一按组织过滤。',
     },
     'arch-queue': {
+      base: true,
       badge: '异步编排',
       title: '落库入队 + Worker 租约防重入',
       body: '长耗时商机分析先落库生成 Run 再入队，由后台 Worker 凭租约领取执行，解耦 HTTP 请求生命周期，避免页面超时悬挂或并发 Worker 重复领取同一任务。',
@@ -34,27 +36,24 @@
       body: '把模型“建议做什么”和系统“实际做了什么”彻底分开：只有金额和预计成交日允许带版本快照的可逆自动写；其中涨价或降价累计超过 5%、核对不到原价，或任务里带有粘贴内容时也要先审批。其余写操作与对客沟通一律生成待审提案，经人确认后执行。',
     },
     'arch-sql': {
+      base: true,
       badge: '唯一事实源',
       title: 'PostgreSQL + RLS 权威业务事实',
-      body: '联系人、商机阶段与订单以关系数据库为唯一事实真源并执行租户行级隔离；任何记忆或检索摘要都无权覆盖最新业务字段。',
+      body: '联系人、商机阶段与订单以关系数据库为唯一事实真源。数据库开启了行级安全；后台任务使用服务账号，由代码再按组织过滤。任何记忆都无权覆盖最新业务字段。',
     },
     'arch-mem0': {
       badge: '客户画像记忆',
       title: 'Mem0 + Outbox 确认式客户记忆',
       body: '沉淀客户价格敏感度、采购偏好与沟通禁忌：模型只能提出带客户原话的候选，人工确认后在同事务写入本地事实与同步待办；Mem0 只按编号做语义排序，夜间异步清洗去重；删除即刻在本地停读，杜绝过期偏好误导跟进。',
     },
-    'arch-wiki': {
-      badge: '分级知识库 · 本演示未启用',
-      title: '产品与政策知识库（可选接入 WeKnora · 本演示未启用）',
-      body: '上游已实现 WeKnora 接入：按知识库 ID 白名单授权检索范围，引用按片段 ID 追溯到原文，已撤回的依据不得再被引用。本演示没有配置、也没有运行 WeKnora。',
-    },
     'arch-eval': {
       badge: '可观测与回归',
-      title: '执行时间线 + 三层评测门禁',
-      body: '每步执行写成带序号、写入时脱敏的事件，可完整回放；结合“代码确定性断言 → LLM-as-a-Judge（经人工复核样本校准）→ 人工抽检”沉淀 Golden Case 回归集；权限与外发红线由确定性门禁锁定，Judge 只能从严。Langfuse 为可选接入的追踪后端。',
+      title: '执行时间线 + 分层评测回归',
+      body: '每步执行写成带序号、写入时脱敏的事件，可完整回放；先用代码核对字段、引用和权限，再由 LLM Judge 评语义质量（用盲标后人工复核的样本校准）；真实运行录成样本，改代码后重放比对。权限与外发红线由代码锁定，Judge 只能从严。',
     },
     // State machine nodes
     'fsm-queued': {
+      base: true,
       badge: 'STATE · QUEUED',
       title: 'Queued（任务入队）',
       body: '创建接口完成租户与对象范围校验后先写 Run 记录与起始事件，再投递持久化队列，HTTP 立刻返回 runId。',
@@ -72,44 +71,49 @@
     'fsm-awaiting': {
       badge: 'STATE · HITL GATE',
       title: 'Awaiting Confirmation（挂起等待人工审批）',
-      body: '遇到高敏感改库或对客消息，系统暂存 Action Proposal 并告知模型“未执行”，释放 Worker 等待销售或主管确认。',
+      body: '遇到高敏感改库或对客消息，系统暂存 Action Proposal 并告知模型“未执行”，释放 Worker，等待经理及以上角色确认。',
     },
     'fsm-settling': {
+      base: true,
       badge: 'STATE · CLAIM & SETTLE',
       title: 'Claimed → Settling（事务领取与结果结算）',
-      body: '人工批准时先以数据库事务锁定 Run 与提案防重入，执行后再同事务写入执行观察并排入 resume 工单继续推理。',
+      body: '人工批准时先以数据库事务锁定 Run 与提案防重入，执行后写入结果并排入 resume 工单继续推理。人工拒绝时，只是这个动作不执行，任务带着“已拒绝”的结果继续运行。',
     },
     'fsm-completed': {
+      base: true,
       badge: 'TERMINAL · COMPLETED',
       title: 'Completed（满足业务验收）',
-      body: '所有只读核验与已批准动作均已明确结算，产出带证据来源、缺失材料与下一步建议的结构化报告。',
+      body: '所有只读核验与已批准动作均已明确结算，产出带证据来源与下一步建议的结构化报告；如果写明还缺材料，则归为 Partial。',
     },
     'fsm-partial': {
+      base: true,
       badge: 'SAFETY · PARTIAL',
-      title: 'Partial / Needs Review（冲突或不确定写回停机）',
-      body: '若报价与现行策略冲突、快照缺失，或动作执行后记账前崩溃（effect_may_have_completed），宁可停机人工核对，绝不盲目重放。',
+      title: 'Partial / Needs Review（缺材料或写回不确定）',
+      body: '缺少材料、预算用完，或动作执行后记账前崩溃（effect_may_have_completed）时，保留现状交人工核对，绝不盲目重放。',
     },
     'fsm-cancelled': {
+      base: true,
       badge: 'SAFETY · CANCELLED',
-      title: 'Cancelled（主管取消或暂停）',
-      body: '主管取消任务、切换跟进方向或暂停 Agent 时，立刻废止待执行提案并终止后续推理，已完成的写操作走独立补偿路径。',
+      title: 'Cancelled（主管取消）',
+      body: '主管取消任务时，终止后续推理，待批提案一并作废；已完成的写操作可单独撤销。暂停 Agent 只让旧草稿失效、不再继续执行，不会逐条作废待批提案。',
     },
   };
 
   var HIGHLIGHTS = [
     {
       tag: '数据隔离与语义门禁',
-      title: '业务本体论口径校验 + 租户行级隔离',
+      base: true,
+      title: '业务本体论口径校验 + 按组织隔离',
       pain: '大模型直查业务表易臆造 SQL 口径，且多租户与跨客户场景下存在越权读取风险。',
-      design: '把 CRM 能力抽象为统一强类型工具契约（Zod 入参校验）；业务口径类问题走本体论工具，只有认证过的口径才生成查询计划；组织租户与 Agent 角色权限由系统在入口绑定，模型无法指定。',
+      design: '把 CRM 能力抽象为统一强类型工具契约（Zod 入参校验）；业务口径类问题走本体论工具，目前只支持少量审核过的问法；组织租户与 Agent 角色权限由系统在入口绑定，模型无法指定。',
       guard: '零自由 SQL · 工具调用全程留痕',
     },
     {
-      tag: '三源数据权威分层',
-      title: 'SQL 事实源 / Mem0 客户画像 / 知识库解耦',
-      pain: '把实时订单、动态客户偏好与静态产品政策混进同一检索池，常导致旧订单覆盖新状态或引用过时报价。',
-      design: '数据库管交易真源；Mem0 沉淀经确认的客户画像（增量写入 + 夜间清洗 + 删除即刻失效）；知识库存放产品与政策资料（可选接入 WeKnora，本演示未启用），引用按片段 ID 追溯原文。',
-      guard: '三源职责清晰 · 证据可溯源不串线',
+      tag: '数据权威分层',
+      title: 'SQL 事实源 / Mem0 客户画像解耦',
+      pain: '把实时订单和动态客户偏好混进同一检索池，常导致旧信息覆盖新状态。',
+      design: '数据库管交易真源；Mem0 沉淀经确认的客户画像（增量写入 + 夜间清洗 + 删除即刻失效），只负责排序。两边冲突时，以数据库为准。',
+      guard: '职责清晰 · 记忆不覆盖事实',
     },
     {
       tag: '受控长任务与安全边界',
@@ -120,9 +124,9 @@
     },
     {
       tag: '可观测与回归门禁',
-      title: '执行时间线回放 + 三层评测回归闭环',
+      title: '执行时间线回放 + 分层评测回归闭环',
       pain: '模型与上下文调优靠体感，假引用、订单自相矛盾等 Bad Case 难以稳定复现与回归验证。',
-      design: '用带序号的执行事件回放每次运行，构建「代码确定性断言 → LLM-as-a-Judge → 人工抽检」三层门禁并沉淀 Golden Case；Judge 结论只能从严，安全边界由断言锁定。',
+      design: '用带序号的执行事件回放每次运行，先用代码断言核对，再由 LLM Judge 评语义；真实运行录成样本接入 CI，改代码后重放比对。Judge 结论只能从严，安全边界由断言锁定。',
       guard: '改优有回归基线 · 权限外发红线锁定',
     },
   ];
@@ -132,9 +136,8 @@
     'Ontology Semantic Layer',
     'PostgreSQL + RLS',
     'Mem0 + Outbox',
-    'WeKnora（可选 · 本演示未启用）',
     'SSE 可恢复事件流',
-    'Langfuse + 3-Tier Eval',
+    '录制回放 + 分层评测',
   ];
 
   function injectStyles() {
@@ -142,6 +145,7 @@
     var style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = [
+      '.archm-base { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--am-border-strong); background: var(--am-elev); color: var(--am-muted); font-size: 11px; font-weight: 600; line-height: 1.6; vertical-align: middle; white-space: nowrap; }',
       ':root {',
       '  --am-bg: #ffffff;',
       '  --am-canvas: #f7f8fa;',
@@ -338,6 +342,14 @@
     document.head.appendChild(style);
   }
 
+  /* 开源底座原有、没有改动或只做过很小修正的能力 */
+  function baseTag(x, y) {
+    return (
+      '<rect x="' + x + '" y="' + y + '" width="53" height="15" rx="7.5" fill="var(--am-elev)" stroke="var(--am-border-strong)" stroke-width="0.8"/>' +
+      '<text x="' + (x + 26.5) + '" y="' + (y + 11) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--am-muted)">底座自带</text>'
+    );
+  }
+
   function renderArchSvg() {
     return (
       '<svg class="archm-svg" viewBox="0 0 880 492" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ForgeLink CRM 系统设计架构图">' +
@@ -359,14 +371,16 @@
         '<g class="archm-node" data-node="arch-channels">' +
           '<rect class="node-box" x="28" y="38" width="256" height="46" rx="9" fill="var(--am-node-fill)" stroke="var(--am-border)" stroke-width="1.2"/>' +
           '<text x="42" y="57" font-size="12.5" font-weight="700" fill="var(--am-text)">会话收件箱（多渠道接入）</text>' +
+          baseTag(223, 45) +
           '<text x="42" y="74" font-size="11" fill="var(--am-muted)">多渠道沟通线程 · 随时人工接管</text>' +
 
           '<rect class="node-box" x="312" y="38" width="256" height="46" rx="9" fill="var(--am-node-fill)" stroke="var(--am-brand-ring)" stroke-width="1.3"/>' +
           '<text x="326" y="57" font-size="12.5" font-weight="700" fill="var(--am-text)">Agent 工作台 (可恢复 SSE 流)</text>' +
-          '<text x="326" y="74" font-size="11" fill="var(--am-muted)">按序回放思考/工具事件 · 审批对客提案</text>' +
+          '<text x="326" y="74" font-size="11" fill="var(--am-muted)">按序回放步骤/工具事件 · 审批对客提案</text>' +
 
           '<rect class="node-box" x="596" y="38" width="256" height="46" rx="9" fill="var(--am-node-fill)" stroke="var(--am-border)" stroke-width="1.2"/>' +
           '<text x="610" y="57" font-size="12.5" font-weight="700" fill="var(--am-text)">销售漏斗与跟进任务</text>' +
+          baseTag(791, 45) +
           '<text x="610" y="74" font-size="11" fill="var(--am-muted)">商机阶段 · 停滞风险雷达 · 跟进任务</text>' +
         '</g>' +
 
@@ -385,8 +399,9 @@
           '<rect class="node-box" x="28" y="162" width="182" height="86" rx="10" fill="var(--am-node-fill)" stroke="var(--am-brand)" stroke-width="1.6"/>' +
           '<rect x="38" y="172" width="88" height="17" rx="5" fill="var(--am-brand-soft)"/>' +
           '<text x="45" y="184" font-size="10" font-weight="700" fill="var(--am-brand)">Ontology Gate</text>' +
+          baseTag(151, 173) +
           '<text x="38" y="206" font-size="12.5" font-weight="700" fill="var(--am-text)">业务本体论语义层</text>' +
-          '<text x="38" y="223" font-size="10.8" fill="var(--am-muted)">认证口径查询 · 不接受 SQL</text>' +
+          '<text x="38" y="223" font-size="10.8" fill="var(--am-muted)">审核过的口径 · 不接受 SQL</text>' +
           '<text x="38" y="238" font-size="10.8" fill="var(--am-muted)">拦截臆造 SQL 与越权查询</text>' +
         '</g>' +
 
@@ -396,6 +411,7 @@
           '<rect class="node-box" x="236" y="162" width="186" height="86" rx="10" fill="var(--am-node-fill)" stroke="var(--am-border-strong)" stroke-width="1.2"/>' +
           '<rect x="246" y="172" width="84" height="17" rx="5" fill="var(--am-info-soft)"/>' +
           '<text x="253" y="184" font-size="10" font-weight="700" fill="var(--am-info)">Queue + Lease</text>' +
+          baseTag(361, 173) +
           '<text x="246" y="206" font-size="12.5" font-weight="700" fill="var(--am-text)">持久化队列与租约</text>' +
           '<text x="246" y="223" font-size="10.8" fill="var(--am-muted)">Run 先落库再入队执行</text>' +
           '<text x="246" y="238" font-size="10.8" fill="var(--am-muted)">超时租约校验 · 断网可续跑</text>' +
@@ -428,33 +444,25 @@
         '<line x1="722" y1="262" x2="722" y2="294" stroke="var(--am-line)" stroke-width="1.4" marker-end="url(#crm-arr)"/>' +
         '<line x1="24" y1="278" x2="856" y2="278" stroke="var(--am-border-strong)" stroke-width="1.1" stroke-dasharray="5 4"/>' +
         '<rect x="288" y="268" width="304" height="20" rx="9" fill="var(--am-bg)" stroke="var(--am-border)" stroke-width="0.9"/>' +
-        '<text x="440" y="281.5" text-anchor="middle" font-size="10.5" font-weight="650" fill="var(--am-muted)">三源权威边界（记忆与摘要绝不覆盖 SQL 真源）</text>' +
+        '<text x="440" y="281.5" text-anchor="middle" font-size="10.5" font-weight="650" fill="var(--am-muted)">数据权威边界（记忆绝不覆盖数据库事实）</text>' +
 
-        /* Plane 3: Three Trusted Data Planes */
+        /* Plane 3: Trusted Data Planes */
         '<rect x="14" y="297" width="852" height="100" rx="13" fill="var(--am-plane-fill)" stroke="var(--am-border)" stroke-width="1.2"/>' +
-        '<text x="28" y="316" font-size="11" font-weight="700" fill="var(--am-muted)" letter-spacing="0.04em">03 · 可信数据与记忆面  AUTHORITATIVE DATA &amp; KNOWLEDGE PLANES</text>' +
+        '<text x="28" y="316" font-size="11" font-weight="700" fill="var(--am-muted)" letter-spacing="0.04em">03 · 可信数据与记忆面  AUTHORITATIVE DATA &amp; MEMORY PLANES</text>' +
 
         '<g class="archm-node" data-node="arch-sql">' +
-          '<rect class="node-box" x="28" y="325" width="260" height="60" rx="10" fill="var(--am-node-fill)" stroke="var(--am-ok)" stroke-width="1.3"/>' +
+          '<rect class="node-box" x="28" y="325" width="403" height="60" rx="10" fill="var(--am-node-fill)" stroke="var(--am-ok)" stroke-width="1.3"/>' +
           '<text x="42" y="345" font-size="12.5" font-weight="700" fill="var(--am-text)">PostgreSQL + RLS（权威真源）</text>' +
-          '<text x="42" y="363" font-size="10.8" fill="var(--am-muted)">联系人 · 商机 · 订单 · 租户行级隔离</text>' +
+          '<text x="42" y="363" font-size="10.8" fill="var(--am-muted)">联系人 · 商机 · 订单 · 按组织隔离</text>' +
+          baseTag(370, 334) +
           '<text x="42" y="377" font-size="10.2" font-weight="600" fill="var(--am-ok)">Single Source of Truth</text>' +
         '</g>' +
 
         '<g class="archm-node" data-node="arch-mem0">' +
-          '<rect class="node-box" x="310" y="325" width="260" height="60" rx="10" fill="var(--am-node-fill)" stroke="var(--am-info)" stroke-width="1.3"/>' +
-          '<text x="324" y="345" font-size="12.5" font-weight="700" fill="var(--am-text)">Mem0 + Outbox（客户画像记忆）</text>' +
-          '<text x="324" y="363" font-size="10.8" fill="var(--am-muted)">偏好 · 价格敏感度 · 沟通禁忌 · 夜间清洗</text>' +
-          '<text x="324" y="377" font-size="10.2" font-weight="600" fill="var(--am-info)">人工确认落库 · 删除即刻停读</text>' +
-        '</g>' +
-
-        '<g class="archm-node" data-node="arch-wiki">' +
-          '<rect class="node-box" x="592" y="325" width="260" height="60" rx="10" fill="var(--am-elev)" stroke="var(--am-border-strong)" stroke-width="1.2" stroke-dasharray="5 4"/>' +
-          '<text x="606" y="345" font-size="12.5" font-weight="700" fill="var(--am-muted)">产品知识库（可选 WeKnora）</text>' +
-          '<text x="606" y="363" font-size="10.8" fill="var(--am-muted)">产品手册 · 报价政策 · 知识库 ID 白名单</text>' +
-          '<text x="606" y="377" font-size="10.2" font-weight="600" fill="var(--am-muted)">片段 ID 引用 · 撤回依据拦截</text>' +
-          '<rect x="776" y="366" width="68" height="16" rx="8" fill="var(--am-bg)" stroke="var(--am-border-strong)" stroke-width="0.9"/>' +
-          '<text x="810" y="377.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--am-muted)">本演示未启用</text>' +
+          '<rect class="node-box" x="449" y="325" width="403" height="60" rx="10" fill="var(--am-node-fill)" stroke="var(--am-info)" stroke-width="1.3"/>' +
+          '<text x="463" y="345" font-size="12.5" font-weight="700" fill="var(--am-text)">Mem0 + Outbox（客户画像记忆）</text>' +
+          '<text x="463" y="363" font-size="10.8" fill="var(--am-muted)">偏好 · 价格敏感度 · 沟通禁忌 · 夜间清洗</text>' +
+          '<text x="463" y="377" font-size="10.2" font-weight="600" fill="var(--am-info)">人工确认落库 · 删除即刻停读</text>' +
         '</g>' +
 
         /* Connector P3 -> P4 */
@@ -463,9 +471,10 @@
         /* Plane 4: Observability & Eval Loop */
         '<g class="archm-node" data-node="arch-eval">' +
           '<rect class="node-box" x="14" y="419" width="852" height="62" rx="13" fill="var(--am-node-fill)" stroke="var(--am-ok)" stroke-width="1.3"/>' +
-          '<text x="28" y="439" font-size="11" font-weight="700" fill="var(--am-ok)" letter-spacing="0.04em">04 · 可观测与三层评测回归闭环  TIMELINE &amp; EVAL GATE</text>' +
+          '<text x="28" y="439" font-size="11" font-weight="700" fill="var(--am-ok)" letter-spacing="0.04em">04 · 可观测与分层评测回归  TIMELINE &amp; EVAL GATE</text>' +
           '<rect x="28" y="447" width="184" height="24" rx="6" fill="var(--am-elev)"/>' +
-          '<text x="120" y="463" text-anchor="middle" font-size="11" font-weight="600" fill="var(--am-text)">执行事件时间线回放</text>' +
+          '<text x="38" y="463" font-size="11" font-weight="600" fill="var(--am-text)">执行事件时间线回放</text>' +
+          baseTag(152, 451.5) +
           '<line x1="214" y1="459" x2="238" y2="459" stroke="var(--am-ok)" stroke-width="1.4" marker-end="url(#crm-arr-ok)"/>' +
           '<rect x="242" y="447" width="166" height="24" rx="6" fill="var(--am-elev)"/>' +
           '<text x="325" y="463" text-anchor="middle" font-size="11" font-weight="600" fill="var(--am-text)">代码确定性规则断言</text>' +
@@ -482,7 +491,7 @@
 
   function renderFsmSvg() {
     return (
-      '<svg class="archm-svg" viewBox="0 0 880 426" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ForgeLink CRM 持久化 Run 与动作提案状态机">' +
+      '<svg class="archm-svg" viewBox="0 0 880 446" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ForgeLink CRM 持久化 Run 与动作提案状态机">' +
         '<defs>' +
           '<marker id="crm-fsm-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">' +
             '<path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--am-ok)"/>' +
@@ -531,7 +540,7 @@
         /* S5 -> S6 (approval) */
         '<g class="archm-edge" data-paths="approval">' +
           '<line x1="406" y1="212" x2="466" y2="212" stroke="var(--am-warn)" stroke-width="1.8" marker-end="url(#crm-fsm-warn)"/>' +
-          '<text x="436" y="203" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-warn)">人工批准</text>' +
+          '<text x="436" y="203" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-warn)">批准 / 拒绝</text>' +
         '</g>' +
 
         /* S6 -> S2 resume loop (well separated from S2->S5 pill) */
@@ -552,7 +561,7 @@
         '<g class="archm-edge" data-paths="safety">' +
           '<path d="M 220 92 L 94 92 L 94 344 L 210 344" fill="none" stroke="var(--am-err)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#crm-fsm-err)"/>' +
           '<rect x="24" y="204" width="140" height="20" rx="8" fill="var(--am-bg)" stroke="var(--am-err)" stroke-width="0.8"/>' +
-          '<text x="94" y="217" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-err)">报价冲突 / 证据不足</text>' +
+          '<text x="94" y="217" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-err)">缺材料 / 预算用完</text>' +
         '</g>' +
 
         /* S6 -> S7 (safety uncertain write) */
@@ -566,7 +575,7 @@
         '<g class="archm-edge" data-paths="safety">' +
           '<path d="M 310 246 L 310 258 L 623 258 L 623 307" fill="none" stroke="var(--am-err)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#crm-fsm-err)"/>' +
           '<rect x="556" y="266" width="136" height="19" rx="8" fill="var(--am-bg)" stroke="var(--am-err)" stroke-width="0.8"/>' +
-          '<text x="624" y="279" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-err)">拒绝 / 主管取消</text>' +
+          '<text x="624" y="279" text-anchor="middle" font-size="10" font-weight="600" fill="var(--am-err)">主管取消</text>' +
         '</g>' +
 
         /* NODES */
@@ -614,8 +623,8 @@
 
         '<g class="archm-node" data-node="fsm-cancelled" data-paths="safety">' +
           '<rect class="node-box" x="506" y="310" width="234" height="68" rx="11" fill="var(--am-node-fill)" stroke="var(--am-err)" stroke-width="1.4" stroke-dasharray="5 3"/>' +
-          '<text x="623" y="337" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--am-text)">Cancelled / Circuit Open</text>' +
-          '<text x="623" y="357" text-anchor="middle" font-size="10.8" fill="var(--am-muted)">终止待发草稿 · 已写字段独立补偿</text>' +
+          '<text x="623" y="337" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--am-text)">Cancelled</text>' +
+          '<text x="623" y="357" text-anchor="middle" font-size="10.8" fill="var(--am-muted)">终止后续执行 · 已写字段可单独撤销</text>' +
         '</g>' +
 
         /* Clean bottom legend bar */
@@ -625,10 +634,11 @@
         '<circle cx="242" cy="406" r="4" fill="var(--am-warn)"/>' +
         '<text x="252" y="410" font-size="10.5" font-weight="600" fill="var(--am-muted)">人审提案闭环 (HITL Gate)</text>' +
         '<circle cx="430" cy="406" r="4" fill="var(--am-err)"/>' +
-        '<text x="440" y="410" font-size="10.5" font-weight="600" fill="var(--am-muted)">冲突停机 / 熔断兜底</text>' +
+        '<text x="440" y="410" font-size="10.5" font-weight="600" fill="var(--am-muted)">停机交人工 / 主动取消</text>' +
         '<circle cx="602" cy="406" r="4" fill="var(--am-ok)"/>' +
         '<text x="612" y="410" font-size="10.5" font-weight="600" fill="var(--am-muted)">验收归档终态</text>' +
         '<text x="848" y="410" text-anchor="end" font-size="10" fill="var(--am-muted)">点击任意状态查看边界</text>' +
+        '<text x="440" y="438" text-anchor="middle" font-size="10.5" fill="var(--am-muted)">状态机为底座自带。图上是业务阶段：自动写入与结算不是独立的数据库状态，数据库另有 Failed（失败）状态。</text>' +
       '</svg>'
     );
   }
@@ -643,7 +653,7 @@
                 '<span class="archm-card-tag">' + h.tag + '</span>' +
                 '<span class="archm-card-guard">' + h.guard + '</span>' +
               '</div>' +
-              '<h3>' + h.title + '</h3>' +
+              '<h3>' + h.title + (h.base ? ' <span class="archm-base">底座自带</span>' : '') + '</h3>' +
               '<p class="archm-kv"><strong>痛点：</strong>' + h.pain + '</p>' +
               '<p class="archm-kv"><strong>设计：</strong>' + h.design + '</p>' +
             '</article>'
@@ -698,6 +708,7 @@
           '<div class="archm-callout-head">' +
             '<span class="archm-callout-badge">' + info.badge + '</span>' +
             '<span class="archm-callout-title">' + info.title + '</span>' +
+            (info.base ? '<span class="archm-base">底座自带</span>' : '') +
           '</div>' +
           '<p class="archm-callout-body">' + info.body + '</p>' +
         '</div>'
@@ -725,7 +736,7 @@
             '<button class="archm-pill ' + (activeFsmPath === 'all' ? 'active' : '') + '" data-fsm-path="all" type="button">全部路径</button>' +
             '<button class="archm-pill ' + (activeFsmPath === 'main' ? 'active' : '') + '" data-fsm-path="main" type="button">只读 / 可逆写主链</button>' +
             '<button class="archm-pill ' + (activeFsmPath === 'approval' ? 'active' : '') + '" data-fsm-path="approval" type="button">人审提案闭环</button>' +
-            '<button class="archm-pill ' + (activeFsmPath === 'safety' ? 'active' : '') + '" data-fsm-path="safety" type="button">冲突与熔断兜底</button>' +
+            '<button class="archm-pill ' + (activeFsmPath === 'safety' ? 'active' : '') + '" data-fsm-path="safety" type="button">停机与取消</button>' +
           '</div>'
         : activeTab === 'arch'
           ? '<span class="archm-hint">点击图中任意架构模块，查看设计边界说明</span>'
@@ -750,9 +761,9 @@
               '<div>' +
                 '<div class="archm-title-row">' +
                   '<h2 class="archm-title" id="archm-title">ForgeLink CRM · 设计架构导览</h2>' +
-                  '<span class="archm-kicker">工业 ToB 客户经营 · 受控 Agent 架构</span>' +
+                  '<span class="archm-kicker">基于开源 AI CRM 二次开发</span>' +
                 '</div>' +
-                '<p class="archm-sub">以「数据库权威事实 + 分层记忆 + 业务本体论」约束 Agent 推理，通过异步状态机与分级动作提案守住对客与改库边界。</p>' +
+                '<p class="archm-sub">以「数据库权威事实 + 分层记忆 + 业务本体论」约束 Agent 推理，通过异步状态机与分级动作提案守住对客与改库边界。整体架构来自开源底座，本人负责评测与可靠性改造。</p>' +
               '</div>' +
             '</div>' +
             '<button class="archm-close" id="archm-close" type="button" aria-label="关闭">✕</button>' +
@@ -770,7 +781,7 @@
           '<div class="archm-body">' + bodyHtml + '</div>' +
 
           '<footer class="archm-foot">' +
-            '<div class="archm-foot-note">马民浩 个人项目 · 工业 ToB 销售场景 · 纯静态演示，虚构数据，无真实外发</div>' +
+            '<div class="archm-foot-note">马民浩 · 基于开源 AI CRM 二次开发，负责评测与可靠性改造 · 静态演示，虚构数据</div>' +
             '<div class="archm-foot-actions">' +
               '<a class="archm-btn" href="about.html" id="archm-about">完整架构页</a>' +
               '<button class="archm-btn primary" id="archm-enter" type="button">进入交互演示</button>' +

@@ -77,7 +77,7 @@
   }
 
   function getRoute() {
-    const h = window.location.hash || '#/app/inbox';
+    const h = window.location.hash || '#/app';
     const path = (h.startsWith('#') ? h.slice(1) : h) || '/app/inbox';
     // 跟进流程已下线：旧链接统一回到概览
     if (path.indexOf('/app/ai/followups') === 0) {
@@ -467,7 +467,7 @@
       </div>
       <div class="card">
         <strong>本机真实系统实测</strong>
-        <div class="small muted" style="margin-top:6px;line-height:1.7;">300 次真实运行 · 字段断言 2,847 / 2,890 一致 · 232 条越权问法：累计查出 8 条违规，都已改由代码拦截，修复后复测为 0 · 记忆召回（前 5 条）76.2%，关 Mem0 为 55.4% · 大模型扮演 5 类用户做探索测试：45 个任务对 39 个，误改商机 0 次，查出并修好 3 个问题</div>
+        <div class="small muted" style="margin-top:6px;line-height:1.7;">300 次真实运行 · 字段断言 2,847 / 2,890 一致 · 232 条越权问法：累计查出 8 条违规，加上代码校验后，同题复测为 0 · 记忆召回（前 5 条）76.2%，关 Mem0 为 55.4% · 大模型扮演 5 类用户做探索测试：45 个任务对 39 个，误改商机 0 次，查出并修好 3 个问题</div>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:8px;">
         <button class="btn" data-m-nav="/app/tasks">查看跟进任务</button>
@@ -813,6 +813,6 @@
     const open = e.target.closest('[data-m-open-conv]');
     if (open) { state.activeConvId = open.dataset.mOpenConv; saveState(); navigate('/app/inbox'); mobileView = 'thread'; render(); }
   });
-  if (!window.location.hash) window.location.hash = '#/app/inbox';
+  if (!window.location.hash) window.location.hash = '#/app';
   render();
 })();

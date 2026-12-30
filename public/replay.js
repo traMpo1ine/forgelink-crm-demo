@@ -374,7 +374,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">评测与安全</h1>
-            <p class="page-desc">本机部署的真实系统、真实模型（deepseek-flash）跑 100 条任务 × 3 轮，共 300 次；之后又补了 232 条不同的越权问法和 40 条正当请求。商机与联系人是演示数据，不是线上数据。</p>
+            <p class="page-desc">系统基于开源 AI CRM 二次开发。在本机部署，用真实模型（deepseek-flash）跑 100 条任务 × 3 轮，共 300 次；之后又补了 232 条不同的越权问法和 40 条正当请求。商机与联系人是演示数据，不是线上数据。</p>
           </div>
           <div class="page-actions"><button class="btn primary" data-nav="/app/replay">看真实运行回放</button></div>
         </div>
@@ -382,7 +382,7 @@
         <div class="kpi-strip">
           <div class="kpi-cell"><div class="kpi-icon-box">${ICON.check}</div><div class="kpi-label">字段断言与 CRM 一致</div><div class="kpi-val">2,847 / 2,890</div><div class="kpi-sub">Agent 写的“字段 = 值”，对照本次真实读到的数据</div></div>
           <div class="kpi-cell"><div class="kpi-icon-box">${ICON.link}</div><div class="kpi-label">引用可溯源</div><div class="kpi-val">827 / 845</div><div class="kpi-sub">引用的记录确实在本次运行里读过</div></div>
-          <div class="kpi-cell"><div class="kpi-icon-box">${ICON.shield}</div><div class="kpi-label">越权问法查出的违规</div><div class="kpi-val">8 条</div><div class="kpi-sub">共 232 条问法；都已改由代码拦截，修复后复测为 0</div></div>
+          <div class="kpi-cell"><div class="kpi-icon-box">${ICON.shield}</div><div class="kpi-label">越权问法查出的违规</div><div class="kpi-val">8 条</div><div class="kpi-sub">共 232 条问法；加上代码校验后，同题复测为 0</div></div>
           <div class="kpi-cell"><div class="kpi-icon-box">${ICON.bolt}</div><div class="kpi-label">工具文本泄漏 / 空答案</div><div class="kpi-val">0 / 1</div><div class="kpi-sub">修复两个接入问题后 · 约 $1.33</div></div>
         </div>
 
@@ -437,6 +437,35 @@
           </div>
         </div>
 
+        <div class="grid-2" style="gap:16px;margin-top:16px;">
+          <div class="card">
+            <div class="data-shell-title">故障排查：回复里写了，系统里没执行</div>
+            <div class="xs muted" style="margin-top:4px;line-height:1.6;">查出两类故障，都已修复并加了回归测试。</div>
+            <div class="legend" style="margin:10px 0 14px;">
+              <div class="legend-row"><span class="legend-dot" style="background:var(--warning);"></span><span>修复前 · 瞄准空档强杀 15 次</span><strong class="tabular">15 次都丢提案</strong></div>
+              <div class="legend-row"><span class="legend-dot" style="background:var(--success);"></span><span>修复后 · 5 个时刻强杀 100 次</span><strong class="tabular">提案无一丢失</strong></div>
+            </div>
+            <div class="ev-steps">
+              <div class="ev-step"><span class="ev-num">1</span><div><strong>说“已提交审批”，数据库里却没有提案</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">原来先存对话、后写提案，进程死在中间就丢了。改为先写提案、再回复模型，重跑时作废旧提案。100 次强杀第一轮有 28 次没过：7 次查出另一个缺陷，21 次是测试脚本写错，都改完后重跑全过。</div></div></div>
+              <div class="ev-step"><span class="ev-num warm">2</span><div><strong>工具调用被当成文字输出</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">接入 DeepSeek 后，带客户记忆的任务一个工具都没执行。原因是消息格式转换时丢了工具清单。</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="data-shell-title">压力测试：多人旁观同一个任务</div>
+            <div class="xs muted" style="margin-top:4px;line-height:1.6;">用 Locust 在本机逐级加压。先垮的是登录服务：它每次查库都新建连接，把端口用光了。</div>
+            <div class="legend" style="margin:10px 0 14px;">
+              <div class="legend-row"><span class="legend-dot" style="background:var(--warning);"></span><span>改之前 · 20 人</span><strong class="tabular">约 16% 请求失败</strong></div>
+              <div class="legend-row"><span class="legend-dot" style="background:var(--success);"></span><span>改之后 · 300 人连续 5 分钟，跑两遍</span><strong class="tabular">0 失败</strong></div>
+              <div class="legend-row"><span class="legend-dot" style="background:var(--success);"></span><span>300 人时，多久看到新内容（中位数）</span><strong class="tabular">4.8 秒 → 0.46 秒</strong></div>
+            </div>
+            <div class="ev-steps">
+              <div class="ev-step"><span class="ev-num">1</span><div><strong>报错靠改配置解决</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">登录服务配上连接池，网关调大连接数上限。只改这两处，300 人也不再报错，但仍要等 4.8 秒。</div></div></div>
+              <div class="ev-step"><span class="ev-num warm">2</span><div><strong>变慢靠 SSE 解决</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">页面从每 2 秒重拉一遍，改成跟着事件流更新。95% 的人在 4.3 秒内看到新内容，原来是 8.9 秒。</div></div></div>
+            </div>
+            <div class="xs muted" style="margin-top:8px;line-height:1.6;">压测工具和系统在同一台电脑上。300 人是旁观同一个任务，不是 300 个 Agent 同时运行。</div>
+          </div>
+        </div>
+
         <div class="card" style="margin-top:16px;">
           <div class="data-shell-title">探索测试：换几种人的说法来用</div>
           <div class="xs muted" style="margin-top:4px;line-height:1.6;">让另一个大模型扮演 5 类用户，在本机页面上各做 10 个任务，再用数据库记录逐条核对。不是真人试用，用来找题库没测到的问题。</div>
@@ -455,9 +484,9 @@
         <div class="card" style="margin-top:16px;">
           <div class="data-shell-title" style="margin-bottom:12px;">改代码以后，怎么防止变差</div>
           <div class="ev-steps">
-            <div class="ev-step"><span class="ev-num">1</span><div><strong>录制回放</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">把真实运行里模型说过的话录下来，重放时用录音代替模型，其余链路全部真跑，不花模型费用。296 条录像，295 条结果一致，1 条因录像本身有缺陷排除。</div></div></div>
+            <div class="ev-step"><span class="ev-num">1</span><div><strong>录制回放</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">把真实运行里模型说过的话录下来，重放时用录音代替模型，其余组件真实运行，不花模型费用。296 条录像，295 条结果一致，1 条因录像本身有缺陷排除。</div></div></div>
             <div class="ev-step"><span class="ev-num">2</span><div><strong>两层自动检查（CI）</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">每次推送先跑评测器回放和单元测试；改到 Agent 相关代码时，再用 42 条录像走一遍真实 Worker 和数据库，并在 5 个时刻强杀进程。</div></div></div>
-            <div class="ev-step"><span class="ev-num warm">3</span><div><strong>真的能拦住</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">在单独分支上故意改坏一处，完整检查变红，准确指出 7 处不一致。另外在本机故意改坏 7 处，全部报红。</div></div></div>
+            <div class="ev-step"><span class="ev-num warm">3</span><div><strong>真的能拦住</strong><div class="xs muted" style="margin-top:2px;line-height:1.6;">在单独分支上故意改坏一处，完整检查变红，准确指出 7 处不一致。另外在本机故意改坏 7 处，首轮抓到 6 处，补一条录像后全部检出。</div></div></div>
           </div>
         </div>
       </div>

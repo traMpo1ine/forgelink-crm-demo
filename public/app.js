@@ -67,14 +67,14 @@
   }
 
   function getRoute() {
-    const h = window.location.hash || '#/app/contacts';
+    const h = window.location.hash || '#/app';
     const path = h.startsWith('#') ? h.slice(1) : h;
     // 跟进流程已下线：旧链接统一回到概览
     if (path.indexOf('/app/ai/followups') === 0) {
       history.replaceState(null, '', '#/app');
       return '/app';
     }
-    return path || '/app/contacts';
+    return path || '/app';
   }
 
   function navigate(path) {
@@ -345,7 +345,7 @@
           <div class="demobar-center">
             <span class="demobar-dot"></span>
             <span class="demobar-strong">纯静态交互演示</span>
-            <span class="demobar-text-long">· 马民浩 个人项目 · 工业 ToB 演示数据，操作只保存在本地浏览器，无真实外发；“真实运行”分组为本机实测记录</span>
+            <span class="demobar-text-long">· 马民浩 · 基于开源 AI CRM 二次开发，负责评测与可靠性改造 · 数据为虚构；“真实运行”分组为本机实测记录</span>
           </div>
           <div class="demobar-actions">
             <button class="demobar-btn" id="open-arch-intro" type="button">${svg('file', 12)} 架构导览</button>
@@ -410,7 +410,7 @@
                 <div class="workspace-avatar">马</div>
                 <div class="workspace-card-info">
                   <div class="workspace-card-name">ForgeLink 演示工作区</div>
-                  <div class="workspace-card-sub">马民浩 · 个人项目</div>
+                  <div class="workspace-card-sub">马民浩 · 基于开源 AI CRM</div>
                 </div>
               </div>
             </div>
@@ -981,7 +981,7 @@
   });
 
   if (!window.location.hash) {
-    window.location.hash = '#/app/contacts';
+    window.location.hash = '#/app';
   }
   render();
 })();
